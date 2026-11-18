@@ -14,6 +14,8 @@ namespace CrisisVR
         [SerializeField] Image background;
         [SerializeField, Min(.05f)] float fadeDuration = .55f;
         [SerializeField, Min(0f)] float holdDuration = .65f;
+        [Tooltip("Si se desactiva, la tarjeta «Situación N de 3» no se muestra ni al empezar ni al terminar un acto: la transición continúa al instante.")]
+        [SerializeField] bool showCards = true;
 
         void Awake()
         {
@@ -28,8 +30,17 @@ namespace CrisisVR
         public void ShowEntry(Action completed) => ShowEntry(1, completed);
         public void ShowExit(Action completed) => ShowExit(1, completed);
         // Tarjeta «Situación N de 3» de la guía; la cámara nunca se mueve durante la transición.
-        public void ShowEntry(int situation, Action completed) => StartCoroutine(Play(ReportTexts.EntryCard(situation), true, completed));
-        public void ShowExit(int situation, Action completed) => StartCoroutine(Play(ReportTexts.ExitCard(situation), false, completed));
+        public void ShowEntry(int situation, Action completed)
+        {
+            if (!showCards) { canvasGroup.alpha = 0f; completed?.Invoke(); return; }
+            StartCoroutine(Play(ReportTexts.EntryCard(situation), true, completed));
+        }
+
+        public void ShowExit(int situation, Action completed)
+        {
+            if (!showCards) { canvasGroup.alpha = 0f; completed?.Invoke(); return; }
+            StartCoroutine(Play(ReportTexts.ExitCard(situation), false, completed));
+        }
 
         // Retira la tarjeta (de negro a transparente); la usa el cierre, que no tiene tarjeta de entrada.
         public void Clear(Action completed = null)

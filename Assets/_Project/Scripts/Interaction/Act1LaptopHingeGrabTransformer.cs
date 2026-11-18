@@ -75,6 +75,53 @@ public override void Process(XRGrabInteractable grabInteractable,
             targetPose.rotation = hinge.rotation * hingeRotation * closedRotationInHingeSpace;
         }
 
+        // ---- Control directo con GRIP (Act1LaptopLidGripControl): misma geometría y mismo ángulo que el agarre con el rayo.
+        // Comparte currentAngle, así que alternar entre agarre con el rayo y con GRIP nunca produce saltos.
+        bool gripActive;
+        float gripAngleAtGrab;
+        float gripHandAngleAtGrab;
+
+        /// <summary>Grados que la tapa está abierta (0 = cerrada).</summary>
+        public float OpenAngle => -currentAngle;
+        public float MaxOpenAngle => maxOpenAngle;
+        public bool GripActive => gripActive;
+
+        public void GripBegin(Vector3 handWorld)
+        {
+            if (hinge == null)
+                hinge = transform.parent;
+            if (hinge == null)
+                return;
+            if (!hasClosedPose)
+                CacheClosedPose();
+            gripActive = true;
+            gripAngleAtGrab = currentAngle;
+            gripHandAngleAtGrab = HandAngle(handWorld);
+        }
+
+        public void GripDrag(Vector3 handWorld)
+        {
+            if (!gripActive || hinge == null)
+                return;
+            float angle = gripAngleAtGrab + Mathf.DeltaAngle(gripHandAngleAtGrab, HandAngle(handWorld));
+            angle = Mathf.Clamp(angle, -maxOpenAngle, 0f);
+            if (angle > -closeSnapAngle)
+                angle = 0f;
+            currentAngle = angle;
+            Quaternion hingeRotation = Quaternion.AngleAxis(angle, Vector3.right);
+            transform.SetPositionAndRotation(
+                hinge.TransformPoint(hingeRotation * closedPositionInHingeSpace),
+                hinge.rotation * hingeRotation * closedRotationInHingeSpace);
+        }
+
+        public void GripEnd() => gripActive = false;
+
+        float HandAngle(Vector3 handWorld)
+        {
+            Vector3 p = hinge.InverseTransformPoint(handWorld);
+            return Mathf.Atan2(-p.y, p.z) * Mathf.Rad2Deg;
+        }
+
         public override void OnLink(XRGrabInteractable grabInteractable)
         {
             base.OnLink(grabInteractable);

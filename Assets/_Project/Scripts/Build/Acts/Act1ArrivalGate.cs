@@ -18,11 +18,21 @@ namespace CrisisVR
         [SerializeField] Transform guideBob;
         [SerializeField] Transform guideText;
         [SerializeField] Transform zoneRing;
+        [Tooltip("Solo Acto1.unity: si se asigna, al terminar el Acto 1 el participante sigue sentado y con el movimiento bloqueado; se libera al terminar este acto.")]
+        [SerializeField] Act2Flow holdSeatUntilAct2;
 
         bool arrived;
         float bobBaseY;
 
         public bool Arrived => arrived;
+        bool returnGuideVisible;
+
+        /// <summary>Vuelve a mostrar «TU CARPETA» cuando el participante debe regresar a su asiento (antes de pasar al Acto 2).</summary>
+        public void ShowReturnGuide(bool visible)
+        {
+            returnGuideVisible = visible;
+            if (guideRoot != null) guideRoot.SetActive(visible);
+        }
 
         void Awake()
         {
@@ -31,10 +41,43 @@ namespace CrisisVR
             if (guideBob != null) bobBaseY = guideBob.localPosition.y;
         }
 
+        void OnEnable()
+        {
+            if (flow != null) flow.ActCompleted += OnActOneCompleted;
+        }
+
+        void OnDisable()
+        {
+            if (flow != null) flow.ActCompleted -= OnActOneCompleted;
+        }
+
+        // Con el asiento retenido tras el Acto 1, si estaba acercado a la laptop vuelve despacio a su asiento (sin saltos).
+        void OnActOneCompleted()
+        {
+            if (holdSeatUntilAct2 != null && seatedLock) StartCoroutine(EaseBackToSeat(.9f));
+        }
+
+        IEnumerator EaseBackToSeat(float seconds)
+        {
+            if (seatOffset.sqrMagnitude < .0004f) yield break;
+            Vector3 start = seatOffset;
+            for (float t = 0f; t < seconds && seatedLock; t += Time.unscaledDeltaTime)
+            {
+                Vector3 want = Vector3.Lerp(start, Vector3.zero, Mathf.SmoothStep(0f, 1f, t / seconds));
+                ShiftSeat(want - seatOffset);
+                yield return null;
+            }
+        }
+
         void Update()
         {
-            if (arrived) return;
             Transform head = origin != null && origin.Camera != null ? origin.Camera.transform : null;
+            if (arrived)
+            {
+                // Con la guía de vuelta visible sigue animándose y girando hacia el participante.
+                if (returnGuideVisible) AnimateGuide(head);
+                return;
+            }
             AnimateGuide(head);
             if (head == null || arrivalZone == null) return;
             Vector3 d = head.position - arrivalZone.position;
@@ -115,6 +158,36 @@ namespace CrisisVR
         public Vector3 SeatOffset => seatOffset;
         public event System.Action SeatReleased;
 
+        // Libre de su asiento (p. ej. cuando Miguel lo llama a su escritorio): sin bloqueo de locomocion ni limite de cabeza.
+        bool freeRoam;
+        public bool FreeRoam => freeRoam;
+
+        // True si la cabeza del participante esta a menos de radius (en planta) del punto.
+        public bool IsHeadWithin(Vector3 point, float radius)
+        {
+            if (origin == null || origin.Camera == null) return false;
+            Vector3 d = origin.Camera.transform.position - point;
+            d.y = 0f;
+            return d.sqrMagnitude <= radius * radius;
+        }
+
+        // Suelta al participante de su asiento: puede caminar por el aula con el joystick. Vuelve a sentarse con TryReseat.
+        public void ReleaseSeat()
+        {
+            if (!seatedLock) return;
+            freeRoam = true;
+            UnlockLocomotion();
+        }
+
+        // Si el participante esta cerca de su carpeta, lo sienta de nuevo (pose original) y vuelve a bloquear la locomocion.
+        public bool TryReseat(float radius)
+        {
+            if (!freeRoam || seatSpawn == null || !IsHeadWithin(seatSpawn.position, radius)) return false;
+            freeRoam = false;
+            SnapToSeat();
+            return true;
+        }
+
         // Desplaza horizontalmente al participante y el centro del limite de cabeza a la vez, para que el limite no lo regrese al asiento.
         public void ShiftSeat(Vector3 delta)
         {
@@ -146,12 +219,14 @@ namespace CrisisVR
                 provider.enabled = false;
                 lockedProviders.Add(provider);
             }
-            if (flow != null) flow.ActCompleted += UnlockLocomotion;
+            if (holdSeatUntilAct2 != null) holdSeatUntilAct2.ActCompleted += UnlockLocomotion;
+            else if (flow != null) flow.ActCompleted += UnlockLocomotion;
         }
 
         void UnlockLocomotion()
         {
             if (flow != null) flow.ActCompleted -= UnlockLocomotion;
+            if (holdSeatUntilAct2 != null) holdSeatUntilAct2.ActCompleted -= UnlockLocomotion;
             // Si el participante estaba acercado a la laptop vuelve al asiento (la tarjeta de salida del acto cubre la vista).
             if (origin != null && seatOffset.sqrMagnitude > 0f) MoveOrigin(-seatOffset);
             seatOffset = Vector3.zero;
@@ -165,6 +240,7 @@ namespace CrisisVR
         void OnDestroy()
         {
             if (flow != null) flow.ActCompleted -= UnlockLocomotion;
+            if (holdSeatUntilAct2 != null) holdSeatUntilAct2.ActCompleted -= UnlockLocomotion;
         }
 
         // Mantiene al participante en el asiento aunque se desplace fisicamente (o con el simulador XR):

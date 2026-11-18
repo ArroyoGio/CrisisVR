@@ -15,7 +15,7 @@ using UnityEngine.TestTools;
 // Los asmdef de prueba no pueden referenciar Assembly-CSharp, por eso los componentes se usan por reflexión.
 public class Acto1DescubrimientoPlayTests
 {
-    const float TimeoutSeconds = 150f;
+    const float TimeoutSeconds = 90f;
 
     sealed class Ctx
     {
@@ -85,6 +85,10 @@ public class Acto1DescubrimientoPlayTests
     static IEnumerator CargarActo1(Ctx c)
     {
         yield return Aislar();
+        // La sesión se conserva entre escenas y una decisión del Acto 1 solo se registra una vez: se cierra la anterior para que cada recorrido tenga la suya.
+        AppDomain.CurrentDomain.GetAssemblies().Where(x => x.GetName().Name == "Assembly-CSharp")
+            .Select(x => x.GetType("CrisisVR.SessionRuntime", false)).First(t => t != null)
+            .GetMethod("Interrupt").Invoke(null, null);
         SceneManager.LoadScene("Acto1");
         yield return null;
         yield return null;
@@ -101,23 +105,57 @@ public class Acto1DescubrimientoPlayTests
         Assert.IsNotNull(c.miguel, "Falta Act1MiguelReturnToDesk en Miguel");
         Assert.IsNotNull(hinge, "Falta la tapa de la laptop");
         c.lid = hinge.transform;
+        // Act1ArrivalGate retiene Act1Flow hasta que la cabeza llega a la zona de la carpeta: aquí se simula esa llegada.
+        var gate = Find("Act1ArrivalGate");
+        Assert.IsNotNull(gate, "Falta Act1ArrivalGate");
+        if (!Flag(gate, "Arrived")) Call(gate, "Arrive");
+        yield return null;
+        yield return null;
         c.logStart = Log().Length;
     }
 
-    // Entrega el proyecto y avanza el diálogo de Miguel hasta que el acto espera la decisión.
+    // Coloca la cabeza del participante sobre un punto (en planta) moviendo el XR Origin, como lo haría el joystick.
+    static void PlaceHead(Vector3 target)
+    {
+        var origin = GameObject.Find("Acto1 XR Origin");
+        var cam = origin.GetComponentInChildren<Camera>();
+        var cc = origin.GetComponent<CharacterController>();
+        bool had = cc != null && cc.enabled;
+        if (had) cc.enabled = false;
+        Vector3 d = target - cam.transform.position;
+        d.y = 0f;
+        origin.transform.position += d;
+        if (had) cc.enabled = true;
+    }
+
+    // Entrega el proyecto, espera sentado a que Miguel lo llame, camina a su escritorio, recibe la nota y vuelve a su carpeta;
+    // avanza el diálogo de Miguel hasta que el acto espera la decisión.
     static IEnumerator LlegarADecision(Ctx c)
     {
         var nextLine = c.runner.GetType().GetMethod("RequestNextLine");
+        var ret = Find("Act1ProjectReturn");
+        var deskPoint = GameObject.Find("Punto_Alumno_Escritorio_Miguel").transform.position;
+        var seatPoint = GameObject.Find("Spawn_Participante").transform.position;
+        bool movedToDesk = false;
         float start = Time.realtimeSinceStartup, nextAdvance = 0f;
         while (!Flag(c.flow, "AwaitingDecision"))
         {
             Assert.Less(Time.realtimeSinceStartup - start, TimeoutSeconds, "El acto no llegó a la espera de decisión.");
+            if (Flag(ret, "PlayerTurnStarted") && !movedToDesk) { movedToDesk = true; PlaceHead(deskPoint); }
             if (Flag(c.flow, "AwaitingDelivery")) Call(c.flow, "Deliver");
             else if (Time.realtimeSinceStartup >= nextAdvance)
             {
                 nextLine.Invoke(c.runner, null);
                 nextAdvance = Time.realtimeSinceStartup + .25f;
             }
+            yield return null;
+        }
+        // Con la nota recibida regresa a su carpeta (se sienta de nuevo) antes de explorar la laptop.
+        PlaceHead(seatPoint);
+        float tSeat = Time.realtimeSinceStartup;
+        while (!Flag(ret, "PlayerBackAtSeat"))
+        {
+            Assert.Less(Time.realtimeSinceStartup - tSeat, 10f, "El participante no pudo volver a su carpeta.");
             yield return null;
         }
     }
@@ -180,9 +218,8 @@ public class Acto1DescubrimientoPlayTests
             yield return null;
         }
         Assert.IsTrue(Flag(c.miguel, "Started"));
-        var deskPoint = GameObject.Find("Posicion_Escritorio_Miguel").transform.position;
-        var miguelPos = c.miguel.transform.position;
-        Assert.Less(Vector2.Distance(new Vector2(deskPoint.x, deskPoint.z), new Vector2(miguelPos.x, miguelPos.z)), .06f, "Miguel debe quedar en su escritorio.");
+        // Miguel ya recibió al participante desde su escritorio: sigue sentado allí.
+        Assert.IsTrue(Flag(Find("Act1MiguelDeskRoutine"), "IsSeated"), "Miguel debe quedar sentado en su escritorio.");
         Assert.IsTrue(Has(c, "ACTO1_MIGUEL_RETIRO_INICIO"));
         Assert.IsTrue(Has(c, "ACTO1_MIGUEL_EN_ESCRITORIO"));
         Assert.IsTrue(Has(c, "ACTO1_REVISION_ABIERTA"));

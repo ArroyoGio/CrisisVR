@@ -2,10 +2,47 @@
 // A diferencia de Act1_Retro (Act1.unity), no sugiere corregir: el estudiante lo descubre en la laptop.
 title: Acto1_Retro
 ---
-Laptop: Entrega enviada.
-Miguel: Gracias. Acabo de revisar tu proyecto.
+Miguel: Gracias por esperar. Ya revisé tu proyecto.
 Miguel: La calificación es 08 sobre 20.
 Miguel: Tu entrega no cumple varios criterios de la rúbrica: falta justificar las decisiones de diseño y no se incluyen pruebas de funcionamiento.
 Miguel: Con este resultado no puedo aprobar el proyecto tal como está.
-Miguel: Voy a mi escritorio.
+Miguel: Puedes volver a tu lugar.
+===
+
+// Saludo de Miguel al iniciar la clase, ya delante del aula (secuencia narrativa actualizada del Acto 1).
+title: Acto1_Intro
+---
+Miguel: Buenos días, chicos. Hoy vamos a revisar los avances de sus proyectos finales.
+Miguel: Quiero que cada uno envíe su proyecto desde su laptop. Voy a revisar sus entregas y conversar con ustedes sobre los resultados.
+Miguel: Los iré llamando por orden de lista. Permanezcan sentados hasta que los llame.
+Indicaciones: Abre tu laptop y envía tu proyecto.
+===
+
+// Miguel llama desde su escritorio, por orden de lista, al estudiante de la tercera carpeta de la primera fila (el participante).
+title: Acto1_Llamada_Participante
+---
+Miguel: Tercera carpeta de la primera fila. Es tu turno.
+Miguel: Ya recibí tu entrega. Acércate a mi escritorio para revisar tu calificación.
+===
+
+// PROPUESTA – VALIDAR CON CLIENTA: transición Acto 1 → Acto 2 dentro del aula (Act2Handoff). Guion indicado el 17/11/2026.
+// Miguel se despide sentado en su escritorio; luego recoge sus documentos y sale por la puerta del aula.
+title: Acto1_Despedida
+---
+Miguel: Bien, chicos. Ya terminé de revisar los proyectos. Recuerden tener en cuenta las observaciones para sus próximos trabajos.
+Miguel: Voy a tener que retirarme porque tengo una reunión académica. Nos vemos más tarde.
+===
+
+// Suena la notificación institucional cuando Miguel ya salió; el aviso aparece en el aula.
+title: Acto1_Aviso_Institucional
+---
+Aviso institucional: Debido a una reorganización académica, la práctica programada para hoy cambia de modalidad presencial a virtual. Se han reorganizado los grupos de trabajo.
+===
+
+// Rodrigo entra por la misma puerta, deja la carpeta (PLAN ORIGINAL) y la tablet (PLAN NUEVO) sobre el pupitre y habla.
+// La indicación de selección la muestra Act2Flow.OpenChoice() al terminar este nodo.
+title: Acto1_Rodrigo_Llegada
+---
+Rodrigo: Hola. ¿Tú también estás en el grupo de la práctica? Soy Rodrigo. Me acaban de asignar contigo.
+Rodrigo: Acabo de ver el aviso del campus. Parece que tendremos que cambiar la forma de trabajar. ¿Cómo crees que podemos organizarnos?
 ===

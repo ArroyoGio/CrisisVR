@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Globalization;
 using UnityEngine;
 
@@ -5,7 +6,8 @@ namespace CrisisVR
 {
     /// <summary>
     /// Acto 1 (solo Acto1.unity): cuando Miguel termina de comunicar la nota y las observaciones (Act1Flow pasa a esperar la
-    /// decisión), camina hasta su escritorio y se queda mirando hacia el aula. No modifica el flujo ni el aula: solo mueve
+    /// decisión), vuelve a su escritorio y se sienta frente a su laptop (si el escritorio tiene silla; si no, camina junto a él y se
+    /// queda mirando hacia el aula, como antes). No modifica el flujo ni el aula: solo mueve
     /// a Miguel. Anota en el registro de eventos de la sesión cuándo empieza a retirarse y cuándo llega.
     /// </summary>
     [DisallowMultipleComponent]
@@ -21,6 +23,8 @@ namespace CrisisVR
         [SerializeField, Min(10f)] float turnSpeed = 200f;
         [SerializeField, Min(0f)] float bobHeight = .012f;
 
+        Act1MiguelDeskRoutine deskRoutine;
+        bool seatRoutineStarted;
         bool started;
         bool arrived;
         bool finished;
@@ -36,6 +40,7 @@ namespace CrisisVR
         void Awake()
         {
             if (flow == null) flow = FindAnyObjectByType<Act1Flow>();
+            deskRoutine = GetComponent<Act1MiguelDeskRoutine>();
             baseY = transform.position.y;
             delayLeft = startDelay;
         }
@@ -54,6 +59,17 @@ namespace CrisisVR
 
             float dt = Time.deltaTime;
             elapsed += dt;
+
+            // Con silla en el escritorio: vuelve por la ruta (sin atravesarlo) y se sienta frente a su laptop.
+            if (deskRoutine != null && deskRoutine.HasSeat)
+            {
+                if (!seatRoutineStarted)
+                {
+                    seatRoutineStarted = true;
+                    StartCoroutine(SeatReturn());
+                }
+                return;
+            }
 
             if (delayLeft > 0f)
             {
@@ -93,6 +109,28 @@ namespace CrisisVR
             Quaternion goal = Quaternion.LookRotation(look.normalized, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, goal, turnSpeed * dt);
             if (Quaternion.Angle(transform.rotation, goal) < .5f) finished = true;
+        }
+
+        IEnumerator SeatReturn()
+        {
+            if (startDelay > 0f) yield return new WaitForSeconds(startDelay);
+            // Si ya está sentado en su escritorio (el participante pasó a recibir la nota allí), no hay recorrido que hacer.
+            if (deskRoutine.IsSeated && !arrived)
+            {
+                arrived = true;
+                Log("ACTO1_MIGUEL_EN_ESCRITORIO", "t=" + Seconds(elapsed) + " destino=" + Format(transform.position));
+            }
+            yield return StartCoroutine(deskRoutine.EnterAndSit(walkSpeed, OnWaypoint));
+            finished = true;
+            Log("ACTO1_MIGUEL_SENTADO", "t=" + Seconds(elapsed) + " destino=" + Format(transform.position));
+        }
+
+        // El punto [1] de la ruta es Posicion_Escritorio_Miguel: llegar a él es "llegar al escritorio".
+        void OnWaypoint(int index)
+        {
+            if (index != 1 || arrived) return;
+            arrived = true;
+            Log("ACTO1_MIGUEL_EN_ESCRITORIO", "t=" + Seconds(elapsed) + " destino=" + Format(transform.position));
         }
 
         void TurnTowards(Vector3 direction, float dt)

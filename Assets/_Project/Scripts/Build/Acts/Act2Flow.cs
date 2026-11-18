@@ -23,6 +23,8 @@ namespace CrisisVR
         [SerializeField] XRSimpleInteractable folderInteractable;
         [SerializeField] TMP_Text instructionText;
         [SerializeField] Act1TransitionCard transitionCard;
+        // Opcional (solo Acto1.unity): Miguel se despide y sale, suena el aviso y Rodrigo entra con los materiales. Sin asignar, el flujo no cambia.
+        [SerializeField] Act2Handoff handoff;
 
         readonly DecisionTimer timer = new DecisionTimer(DecisionDuration);
         bool started;
@@ -58,6 +60,17 @@ namespace CrisisVR
             started = true;
             if (dialogueRunner == null) dialogueRunner = FindAnyObjectByType<DialogueRunner>();
             if (transitionCard == null) transitionCard = FindAnyObjectByType<Act1TransitionCard>();
+            if (handoff != null && handoff.IsReady)
+            {
+                // Continuidad dentro del aula: nadie desaparece ni se teletransporta y no hay tarjeta. El material sigue oculto en manos de Rodrigo.
+                handoff.Prepare();
+                if (actRoot != null) actRoot.SetActive(true);
+                if (noticePanel != null) noticePanel.SetActive(false);
+                if (tabletScreen != null) tabletScreen.SetActive(false);
+                SetChoicesActive(false);
+                _ = RunHandoff();
+                return;
+            }
             SessionRuntime.LogEvent("ACTO2_INICIO");
 
             // Los objetos se cambian mientras la tarjeta cubre la vista.
@@ -85,6 +98,19 @@ namespace CrisisVR
             if (rodrigo != null) rodrigo.SetActive(true);
             await PlayNode("Act2_Rodrigo");
             if (this == null) return;
+            OpenChoice();
+        }
+
+        async YarnTask RunHandoff()
+        {
+            await handoff.Play(this);
+            if (this == null) return;
+            OpenChoice();
+        }
+
+        // Rodrigo ya preguntó cómo organizarse: desde aquí el participante examina ambos materiales y decide (espera de 45 s de diseño).
+        void OpenChoice()
+        {
             SetInstruction("Selecciona el material con el que quieres continuar: la tablet (plan nuevo) o la carpeta (plan original).");
             SetChoicesActive(true);
             awaitingChoice = true;
@@ -158,6 +184,8 @@ namespace CrisisVR
             instructionText.text = text;
             instructionText.gameObject.SetActive(!string.IsNullOrEmpty(text));
         }
+
+        public YarnTask PlayDialogue(string title) => PlayNode(title);
 
         async YarnTask PlayNode(string title)
         {

@@ -11,6 +11,8 @@ namespace CrisisVR
         [SerializeField] GameObject overlay;
         [SerializeField] TMP_Text label;
         [SerializeField] string deliveredMessage = "Entrega enviada";
+        [Tooltip("Acto1.unity: si la espera vence sin que el participante presente una corrección, se apaga el aviso «Entrega enviada» para que la pantalla no dé a entender que se envió algo más.")]
+        [SerializeField] bool clearWhenNotCorrected;
         string messageBeforeGuidedInput;
         bool deliveredMessageShown;
         bool showingGuidedInput;
@@ -31,6 +33,16 @@ namespace CrisisVR
         void OnDisable()
         {
             if (flow != null) flow.Delivered -= OnDelivered;
+        }
+
+        void Update()
+        {
+            if (!clearWhenNotCorrected || !deliveredMessageShown || flow == null) return;
+            if (!flow.DecisionRegistrada || flow.Reintento) return;
+            deliveredMessageShown = false;
+            showingGuidedInput = false;
+            if (label != null) label.text = string.Empty;
+            if (overlay != null) overlay.SetActive(false);
         }
 
         void OnDelivered()

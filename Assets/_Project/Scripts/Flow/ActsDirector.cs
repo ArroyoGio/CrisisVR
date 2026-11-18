@@ -19,6 +19,9 @@ namespace CrisisVR
         // Ningún acto obliga a moverse; esta opción solo existe por si la prueba de confort aconseja desactivarlo.
         [Tooltip("Desactiva desplazamiento y giro en los actos (estudiante sentado).")]
         [SerializeField] bool seated = false;
+        // Acto1.unity: la tapa de la laptop del Acto 1 se agarra con el grip (Select de XRI). Con esta opción el gatillo pasa a seleccionar
+        // recién al empezar el Acto 2 (carpeta/tablet), sin cambiar cómo se maneja el Acto 1. En la escena antigua queda desactivada.
+        [SerializeField] bool triggerSelectsFromAct2 = false;
 
         void Awake()
         {
@@ -31,7 +34,7 @@ namespace CrisisVR
             if (closing == null) closing = FindAnyObjectByType<ClosingFlow>();
             if (pauseMenu == null) pauseMenu = FindAnyObjectByType<PauseMenu>();
             if (seated) DisableLocomotion();
-            UseTriggerToSelect();
+            if (!triggerSelectsFromAct2) UseTriggerToSelect();
         }
 
         // Guía §6: el gatillo selecciona. En el rig de XRI la acción «Select» es el grip y el gatillo es «UI Press»,
@@ -58,6 +61,7 @@ namespace CrisisVR
 
         void StartAct2()
         {
+            if (triggerSelectsFromAct2) UseTriggerToSelect();
             if (act2 != null) act2.Begin();
         }
 
