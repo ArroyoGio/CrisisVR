@@ -66945,11 +66945,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a35f6cfbfba9b548aaa00d52cfe8a50, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRSimpleInteractable
---- !u!1 &1246673452 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1568791979062649068, guid: e03169bc5931d0540b7dfa0cf21a70e6, type: 3}
-  m_PrefabInstance: {fileID: 1246673448}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1246673453 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8840708409956828821, guid: e03169bc5931d0540b7dfa0cf21a70e6, type: 3}
@@ -66963,11 +66958,6 @@ GameObject:
 --- !u!1 &1246673455 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8947826113045230060, guid: e03169bc5931d0540b7dfa0cf21a70e6, type: 3}
-  m_PrefabInstance: {fileID: 1246673448}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1246673457 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 3037318518343153894, guid: e03169bc5931d0540b7dfa0cf21a70e6, type: 3}
   m_PrefabInstance: {fileID: 1246673448}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1249554936
@@ -79785,7 +79775,7 @@ MonoBehaviour:
   teacher: {fileID: 1870301614}
   noticePanel: {fileID: 1246673454}
   tabletScreen: {fileID: 1246673453}
-  rodrigo: {fileID: 1246673452}
+  rodrigo: {fileID: 1862366936}
   tabletInteractable: {fileID: 1246673451}
   folderInteractable: {fileID: 1246673450}
   instructionText: {fileID: 1246673449}
@@ -79819,7 +79809,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.Act2Handoff
   miguel: {fileID: 1870301618}
-  rodrigo: {fileID: 1246673457}
+  rodrigo: {fileID: 1862366937}
   door: {fileID: 1997788012}
   gate: {fileID: 1140826065}
   folder: {fileID: 1791082828}
@@ -79835,12 +79825,6 @@ MonoBehaviour:
   - {fileID: 224462554}
   - {fileID: 2063566855}
   - {fileID: 783380159}
-  rodrigoRoute:
-  - {fileID: 818760975}
-  - {fileID: 112077033}
-  - {fileID: 1175605512}
-  - {fileID: 1398388591}
-  - {fileID: 521480196}
   farewellNode: Acto1_Despedida
   noticeNode: Acto1_Aviso_Institucional
   arrivalNode: Acto1_Rodrigo_Llegada

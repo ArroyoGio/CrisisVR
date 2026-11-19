@@ -63,6 +63,7 @@ namespace CrisisVR
         Quaternion sheetFromRot;
         float sheetBlend;
         bool active;
+        bool speaking;
 
         // Estado de la pose (grados salvo stand/reach/snapW, que van de 0 a 1).
         float stand, lean, nod, headYaw, swing, reach, walkAmt, walkPhase, snapW;
@@ -73,6 +74,8 @@ namespace CrisisVR
         /// <summary>Lugar donde queda de pie, justo delante de su silla.</summary>
         public Vector3 StandPosition => seatPos + seatRot * Vector3.forward * standForward;
         public bool IsAway { get; private set; }
+
+        public void SetSpeaking(bool value) => speaking = value;
 
         float ArmAngleL => -swing * .75f * stand;
         float ArmAngleR => (swing * .75f + reach * ReachAngle) * stand;
@@ -339,7 +342,8 @@ namespace CrisisVR
 
             Vector3 headPos = Vector3.Lerp(parts[Head].pos, StandHead, s);
             Vector3 neck = Vector3.Lerp(SeatNeck, StandNeck, s);
-            Quaternion nodQ = Quaternion.Euler(nod, headYaw, 0f);
+            float speechNod = speaking ? Mathf.Sin(Time.unscaledTime * 3.2f) * 3f : 0f;
+            Quaternion nodQ = Quaternion.Euler(nod + speechNod, headYaw, 0f);
             Vector3 head = neck + nodQ * (headPos - neck);
             Put(Head, hip + body * (head - hip), body * (nodQ * parts[Head].rot), parts[Head].scale);
 

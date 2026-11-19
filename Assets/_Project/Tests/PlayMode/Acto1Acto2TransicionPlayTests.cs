@@ -11,8 +11,8 @@ using UnityEngine.TestTools;
 
 // Transición Acto 1 -> Acto 2 dentro del aula (Act2Handoff). Recorre en el Editor, sin visor, la ruta real del Acto 1 hasta el cierre de la
 // oportunidad de corregir y comprueba la secuencia: participante sentado y bloqueado, despedida de Miguel (dos líneas), Miguel recoge sus
-// documentos y sale caminando por la puerta (sin desaparecer), notificación y aviso, Rodrigo entra por la misma puerta, deja la carpeta y la
-// tablet sobre el pupitre del participante y habla. Es evidencia de Editor: no reemplaza la prueba en el Meta Quest 3.
+// documentos y sale caminando por la puerta (sin desaparecer), notificación y aviso, Rodrigo se levanta de su asiento, ofrece la carpeta y la
+// tablet, habla y regresa a sentarse. Es evidencia de Editor: no reemplaza la prueba en el Meta Quest 3.
 // Los asmdef de prueba no pueden referenciar Assembly-CSharp, por eso los componentes se usan por reflexión.
 public class Acto1Acto2TransicionPlayTests
 {
@@ -23,7 +23,7 @@ public class Acto1Acto2TransicionPlayTests
         "Bien, chicos. Ya terminé de revisar los proyectos. Recuerden tener en cuenta las observaciones para sus próximos trabajos.",
         "Voy a tener que retirarme porque tengo una reunión académica. Nos vemos más tarde.",
         "Debido a una reorganización académica, la práctica programada para hoy cambia de modalidad presencial a virtual. Se han reorganizado los grupos de trabajo.",
-        "Hola. ¿Tú también estás en el grupo de la práctica? Soy Rodrigo. Me acaban de asignar contigo.",
+        "Hola. Soy Rodrigo, del mismo salón. Estamos en el mismo grupo para la práctica.",
         "Acabo de ver el aviso del campus. Parece que tendremos que cambiar la forma de trabajar. ¿Cómo crees que podemos organizarnos?",
     };
 
@@ -162,14 +162,18 @@ public class Acto1Acto2TransicionPlayTests
     static string Handoff(Ctx c) => Get(c.handoff, "CurrentStage").ToString();
 
     [UnityTest, Timeout(600000)]
-    public IEnumerator Transicion_Completa_MiguelSale_RodrigoEntra()
+    public IEnumerator Transicion_Completa_MiguelSale_RodrigoSeLevantaYRegresa()
     {
         var c = new Ctx();
         yield return CargarActo1(c);
         var miguel = Find("Act1MiguelDeskRoutine").gameObject;
         var stage = Inactive("Acto2 Escenario");
         Assert.IsFalse(stage.activeSelf, "El material del Acto 2 no debe verse durante el Acto 1.");
-        Assert.IsFalse(Inactive("Rodrigo (placeholder visual)").activeInHierarchy, "Rodrigo no debe estar en el aula durante el Acto 1.");
+        Assert.IsFalse(Inactive("Rodrigo (placeholder visual)").activeInHierarchy, "El placeholder separado de Rodrigo no debe aparecer en el aula.");
+        var rodrigoGo = GameObject.Find("Alumno_02");
+        Assert.IsNotNull(rodrigoGo, "Rodrigo debe corresponder a un compañero ya sentado en el aula.");
+        Vector3 rodrigoSeatedPosition = rodrigoGo.transform.position;
+        var rodrigoMotion = rodrigoGo.GetComponents<MonoBehaviour>().First(m => m.GetType().Name == "Act1StudentReturnMotion");
 
         yield return LlegarADecision(c);
         Vector3 headBefore = Head().transform.position;
@@ -185,13 +189,14 @@ public class Acto1Acto2TransicionPlayTests
         float lastChange = Time.realtimeSinceStartup;
         var door = c.door;
         float maxHeadDrift = 0f, miguelMaxJump = 0f, rodrigoMaxJump = 0f;
-        bool seatedAlways = true, miguelCrossedOpenDoor = false, rodrigoCrossedOpenDoor = false, miguelSawOutside = false;
+        float rodrigoMaxDistanceFromSeat = 0f;
+        bool rodrigoStoodUp = false;
+        bool seatedAlways = true, miguelCrossedOpenDoor = false, miguelSawOutside = false;
         bool panelSeen = false, doorClosedAfter = false, miguelDeactivatedOutside = false;
-        float doorAtMiguelCross = -1f, doorAtRodrigoCross = -1f;
-        Vector3 prevM = miguel.transform.position, prevR = Vector3.zero;
-        bool prevMActive = true, prevRActive = false;
+        float doorAtMiguelCross = -1f;
+        Vector3 prevM = miguel.transform.position, prevR = rodrigoGo.transform.position;
+        bool prevMActive = true;
         var stagesSeen = new List<string>();
-        var rodrigoGo = Inactive("Rodrigo (placeholder visual)");
         var panel = Inactive("aviso_panel");
         float start = Time.realtimeSinceStartup;
 
@@ -235,18 +240,11 @@ public class Acto1Acto2TransicionPlayTests
                 if (prevMActive && !mActive) miguelDeactivatedOutside = prevM.z < -5.8f && prevM.x < 2.5f;
                 prevMActive = mActive; prevM = miguel.transform.position;
 
-                bool rActive = rodrigoGo.activeInHierarchy;
-                if (rActive && prevRActive)
-                {
-                    rodrigoMaxJump = Mathf.Max(rodrigoMaxJump, Vector3.Distance(prevR, rodrigoGo.transform.position));
-                    if (prevR.z < -5.4f && rodrigoGo.transform.position.z >= -5.4f)
-                    {
-                        doorAtRodrigoCross = openAmount;
-                        rodrigoCrossedOpenDoor = Mathf.Abs(rodrigoGo.transform.position.x - 5.65f) < .7f && openAmount >= .8f;
-                    }
-                }
-                if (rActive && !prevRActive) Assert.Greater(Index("ACTO2_RODRIGO_ENTRA"), Index("ACTO2_MIGUEL_FUERA"), "Rodrigo apareció antes de que Miguel saliera.");
-                prevRActive = rActive; prevR = rodrigoGo.transform.position;
+                Assert.IsTrue(rodrigoGo.activeInHierarchy, "Rodrigo debe seguir visible durante la transición.");
+                rodrigoMaxJump = Mathf.Max(rodrigoMaxJump, Vector3.Distance(prevR, rodrigoGo.transform.position));
+                rodrigoMaxDistanceFromSeat = Mathf.Max(rodrigoMaxDistanceFromSeat, Vector3.Distance(rodrigoSeatedPosition, rodrigoGo.transform.position));
+                rodrigoStoodUp |= Flag(rodrigoMotion, "IsAway");
+                prevR = rodrigoGo.transform.position;
 
                 if (panel.activeSelf) panelSeen = true;
                 if (!mActive && openAmount <= .01f && Flag(c.handoff, "MiguelOutside")) doorClosedAfter = true;
@@ -257,7 +255,7 @@ public class Acto1Acto2TransicionPlayTests
         // ---- Verificaciones ----
         Assert.IsTrue(seatedAlways, "El participante debió permanecer sentado con el movimiento bloqueado durante toda la transición.");
         Assert.Less(maxHeadDrift, .4f, "El participante no debe desplazarse durante la transición.");
-        CollectionAssert.AreEqual(new[] { "WaitingParticipant", "Farewell", "MiguelGathers", "MiguelLeaving", "MiguelGone", "Notice", "RodrigoEntering", "RodrigoPlacing", "RodrigoSpeaking", "Done" },
+        CollectionAssert.AreEqual(new[] { "WaitingParticipant", "Farewell", "MiguelGathers", "MiguelLeaving", "MiguelGone", "Notice", "RodrigoPresenting", "RodrigoSpeaking", "RodrigoReturning", "Done" },
             stagesSeen.Where(s => s != "Idle").ToArray(), "Orden de etapas incorrecto.");
 
         // Textos exactos, en orden.
@@ -272,11 +270,11 @@ public class Acto1Acto2TransicionPlayTests
         Assert.IsTrue(doorClosedAfter, "La puerta debía cerrarse tras salir Miguel.");
         Assert.IsTrue(panelSeen, "El aviso debía aparecer en el aula.");
 
-        // Rodrigo entra por la misma puerta y camina hasta el participante.
+        // Rodrigo se levanta de su asiento, se acerca dentro del aula y vuelve a sentarse.
+        Assert.IsTrue(rodrigoStoodUp, "Rodrigo debía levantarse de su asiento.");
+        Assert.Greater(rodrigoMaxDistanceFromSeat, .75f, "Rodrigo debía acercarse al participante desde su sitio.");
         Assert.Less(rodrigoMaxJump, .25f, "Rodrigo dio un salto de posición (aparición/teletransporte).");
-        Assert.IsTrue(rodrigoCrossedOpenDoor, "Rodrigo debía cruzar el vano con la puerta abierta (apertura al cruzar: " + doorAtRodrigoCross + ").");
-        Vector3 fin = rodrigoGo.transform.position;
-        Assert.Less(Vector2.Distance(new Vector2(fin.x, fin.z), new Vector2(.25f, 1.4f)), .35f, "Rodrigo debía quedar ante el participante. Posición: " + fin);
+        Assert.Less(Vector3.Distance(rodrigoSeatedPosition, rodrigoGo.transform.position), .05f, "Rodrigo debía volver a su asiento al terminar.");
 
         // Carpeta y tablet sobre la cara superior del pupitre, a derecha e izquierda del participante.
         var folder = GameObject.Find("carpeta_plan_original");
@@ -293,7 +291,7 @@ public class Acto1Acto2TransicionPlayTests
         Assert.Greater(folder.transform.position.x, tablet.transform.position.x, "La carpeta va a la derecha y la tablet a la izquierda del participante.");
 
         // Orden de eventos de la sesión.
-        string[] orden = { "ACTO1_COMPLETADO", "ACTO2_INICIO", "ACTO2_DESPEDIDA_MIGUEL", "ACTO2_MIGUEL_RECOGE_DOCUMENTOS", "ACTO2_MIGUEL_SALE", "ACTO2_MIGUEL_FUERA", "ACTO2_AVISO", "ACTO2_RODRIGO_ENTRA", "ACTO2_RODRIGO_COLOCA_MATERIAL", "ACTO2_RODRIGO_HABLA" };
+        string[] orden = { "ACTO1_COMPLETADO", "ACTO2_INICIO", "ACTO2_DESPEDIDA_MIGUEL", "ACTO2_MIGUEL_RECOGE_DOCUMENTOS", "ACTO2_MIGUEL_SALE", "ACTO2_MIGUEL_FUERA", "ACTO2_AVISO", "ACTO2_RODRIGO_CONTINUA_EN_AULA", "ACTO2_RODRIGO_COLOCA_MATERIAL", "ACTO2_RODRIGO_HABLA" };
         int prev = -1;
         foreach (var e in orden)
         {

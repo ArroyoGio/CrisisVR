@@ -23,7 +23,7 @@ namespace CrisisVR
         [SerializeField] XRSimpleInteractable folderInteractable;
         [SerializeField] TMP_Text instructionText;
         [SerializeField] Act1TransitionCard transitionCard;
-        // Opcional (solo Acto1.unity): Miguel se despide y sale, suena el aviso y Rodrigo entra con los materiales. Sin asignar, el flujo no cambia.
+        // Opcional (solo Acto1.unity): Miguel sale; Rodrigo se levanta de su asiento, presenta los materiales y regresa. Sin asignar, el flujo no cambia.
         [SerializeField] Act2Handoff handoff;
 
         readonly DecisionTimer timer = new DecisionTimer(DecisionDuration);
@@ -62,7 +62,7 @@ namespace CrisisVR
             if (transitionCard == null) transitionCard = FindAnyObjectByType<Act1TransitionCard>();
             if (handoff != null && handoff.IsReady)
             {
-                // Continuidad dentro del aula: nadie desaparece ni se teletransporta y no hay tarjeta. El material sigue oculto en manos de Rodrigo.
+                // Continuidad dentro del aula: Rodrigo parte de su asiento y no entra desde la puerta ni usa tarjeta de transición.
                 handoff.Prepare();
                 if (actRoot != null) actRoot.SetActive(true);
                 if (noticePanel != null) noticePanel.SetActive(false);

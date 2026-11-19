@@ -13,15 +13,13 @@ namespace CrisisVR
     ///  2) Miguel se despide sentado en su escritorio (nodo Acto1_Despedida, dos líneas).
     ///  3) Recoge sus documentos, se levanta y camina por el aula hasta la puerta; la puerta se abre, sale y se cierra.
     ///  4) Con Miguel fuera suena la notificación institucional y aparece el aviso (nodo Acto1_Aviso_Institucional).
-    ///  5) Rodrigo entra por la MISMA puerta con la carpeta (PLAN ORIGINAL) y la tablet (PLAN NUEVO), camina hasta el participante
-    ///     y las deja sobre su pupitre.
-    ///  6) Rodrigo habla (nodo Acto1_Rodrigo_Llegada). Al volver Play, Act2Flow abre la elección de material.
-    /// Solo mueve a Miguel, a Rodrigo, la puerta y el material del Acto 2; no toca el flujo del Acto 1 ni el resto del aula.
+    ///  5) Rodrigo, uno de los alumnos que ya estaba sentado, se levanta y se acerca por el aula con los materiales.
+    ///  6) Habla con el participante y regresa a su asiento. Al volver Play, Act2Flow abre la elección de material.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class Act2Handoff : MonoBehaviour
     {
-        public enum Stage { Idle, WaitingParticipant, Farewell, MiguelGathers, MiguelLeaving, MiguelGone, Notice, RodrigoEntering, RodrigoPlacing, RodrigoSpeaking, Done }
+        public enum Stage { Idle, WaitingParticipant, Farewell, MiguelGathers, MiguelLeaving, MiguelGone, Notice, RodrigoPresenting, RodrigoSpeaking, RodrigoReturning, Done }
 
         [Header("Personajes y puerta")]
         [SerializeField] Act1MiguelDeskRoutine miguel;
@@ -40,11 +38,9 @@ namespace CrisisVR
         [SerializeField] Transform seatSpawn;
         [SerializeField] float itemOffsetX = .34f;
 
-        [Header("Rutas (puntos en el mundo, en planta)")]
+        [Header("Ruta de Miguel (puntos en el mundo, en planta)")]
         [Tooltip("0 y 1: tramo por el aula; 2: aquí empieza a abrirse la puerta; 3: ya fuera, en el pasillo; 4: se aleja por el pasillo hasta quedar tras el muro.")]
         [SerializeField] Transform[] miguelRoute;
-        [Tooltip("0: tras el muro del pasillo (oculto); 1: fuera, ante la puerta; 2: dentro del aula, pasada la puerta; 3: pasillo frente a la primera fila; 4: ante el participante.")]
-        [SerializeField] Transform[] rodrigoRoute;
 
         [Header("Diálogo")]
         [SerializeField] string farewellNode = "Acto1_Despedida";
@@ -66,22 +62,14 @@ namespace CrisisVR
         [SerializeField, Min(5f)] float seatWaitMax = 60f;
         [SerializeField, Min(.2f)] float seatReturnRadius = .6f;
 
-        // Pivotes del personaje en su espacio local (igual que Act1MiguelDeskRoutine).
-        static readonly Vector3 HipPivot = new Vector3(0f, .9f, 0f);
-        static readonly Vector3 NeckPivot = new Vector3(0f, 1.52f, 0f);
-
         Stage stage;
         bool prepared, playing;
         Transform stageRoot;
-        Transform rodrigoBody, rodrigoHead;
-        Vector3 rodrigoBodyPos, rodrigoHeadPos;
-        Quaternion rodrigoBodyRot, rodrigoHeadRot;
-        Act1ProfessorMotion miguelMotion, rodrigoMotion;
+        Act1ProfessorMotion miguelMotion;
+        Act1StudentReturnMotion rodrigoMotion;
         GameObject folderTag, tabletTag;
         TMP_Text noticeText;
         AudioSource noticeSource, deskSource;
-        float lean, leanTarget, walkPhase;
-        const float RodrigoBaseY = 0f;
 
         public Stage CurrentStage => stage;
         public bool Finished => stage == Stage.Done;
@@ -92,8 +80,9 @@ namespace CrisisVR
         {
             get
             {
-                if (miguel == null || rodrigo == null || door == null || folder == null || tablet == null || participantDesk == null) return false;
-                return ValidRoute(miguelRoute) && ValidRoute(rodrigoRoute);
+                if (miguel == null || rodrigo == null || rodrigo.GetComponent<Act1StudentReturnMotion>() == null
+                    || door == null || folder == null || tablet == null || participantDesk == null) return false;
+                return ValidRoute(miguelRoute);
             }
         }
 
@@ -104,23 +93,18 @@ namespace CrisisVR
             return true;
         }
 
-        /// <summary>Se llama antes de activar el escenario del Acto 2: el material y Rodrigo quedan ocultos hasta que entra por la puerta.</summary>
+        /// <summary>Se llama antes de activar el escenario del Acto 2: oculta los materiales hasta que Rodrigo los presenta.</summary>
         public void Prepare()
         {
             if (prepared) return;
             prepared = true;
             stageRoot = folder.parent;
             miguelMotion = miguel.GetComponent<Act1ProfessorMotion>();
-            rodrigoMotion = rodrigo.GetComponent<Act1ProfessorMotion>();
-            rodrigoBody = rodrigo.Find("Cuerpo");
-            rodrigoHead = rodrigo.Find("Cabeza");
-            if (rodrigoBody != null) { rodrigoBodyPos = rodrigoBody.localPosition; rodrigoBodyRot = rodrigoBody.localRotation; }
-            if (rodrigoHead != null) { rodrigoHeadPos = rodrigoHead.localPosition; rodrigoHeadRot = rodrigoHead.localRotation; }
+            rodrigoMotion = rodrigo.GetComponent<Act1StudentReturnMotion>();
             folderTag = FindDeep(folder, "Cartel");
             tabletTag = FindDeep(tablet, "Cartel");
             folder.gameObject.SetActive(false);
             tablet.gameObject.SetActive(false);
-            rodrigo.gameObject.SetActive(false);
             if (noticePanel != null) noticePanel.SetActive(false);
             PrepareNotice();
             noticeSource = MakeSource("Aviso_Altavoz", participantDesk.position + new Vector3(0f, 2.4f, 2f), .5f, 25f);
@@ -208,24 +192,24 @@ namespace CrisisVR
             if (this == null) return;
             if (noticePanel != null) noticePanel.SetActive(false);
 
-            // 8. Rodrigo entra por la misma puerta.
-            stage = Stage.RodrigoEntering;
-            SessionRuntime.LogEvent("ACTO2_RODRIGO_ENTRA");
-            await Run(RodrigoEnters());
+            // Rodrigo ya estaba sentado en el aula: se levanta y se acerca por dentro del salón.
+            stage = Stage.RodrigoPresenting;
+            SessionRuntime.LogEvent("ACTO2_RODRIGO_CONTINUA_EN_AULA");
+            await Run(RodrigoApproaches());
             if (this == null) return;
-
-            // 9. Se acerca al participante y deja la carpeta y la tablet sobre su pupitre.
-            stage = Stage.RodrigoPlacing;
-            await Run(RodrigoPlacesMaterial());
+            await Run(ShowMaterialsOnDesk());
             if (this == null) return;
 
             // 10-11. Rodrigo habla.
             stage = Stage.RodrigoSpeaking;
             SessionRuntime.LogEvent("ACTO2_RODRIGO_HABLA");
-            if (rodrigoMotion != null) rodrigoMotion.SetSpeaking(true);
+            rodrigoMotion.SetSpeaking(true);
             await flow.PlayDialogue(arrivalNode);
             if (this == null) return;
-            if (rodrigoMotion != null) rodrigoMotion.SetSpeaking(false);
+            rodrigoMotion.SetSpeaking(false);
+            stage = Stage.RodrigoReturning;
+            await Run(RodrigoReturnsToSeat());
+            if (this == null) return;
             stage = Stage.Done;
         }
 
@@ -303,55 +287,50 @@ namespace CrisisVR
             }
         }
 
-        IEnumerator RodrigoEnters()
+        IEnumerator RodrigoApproaches()
         {
-            var start = rodrigoRoute[0];
-            rodrigo.SetPositionAndRotation(new Vector3(start.position.x, RodrigoBaseY, start.position.z), start.rotation);
-            rodrigo.gameObject.SetActive(true);
-            // Trae la carpeta (PLAN ORIGINAL) y la tablet (PLAN NUEVO) en las manos.
-            Carry(folder, new Vector3(.17f, 1.05f, .42f), folderTag);
-            Carry(tablet, new Vector3(-.17f, 1.1f, .42f), tabletTag);
+            yield return StartCoroutine(rodrigoMotion.StandUp(1.1f));
+            Carry(folder, new Vector3(.16f, 1.05f, .34f), folderTag);
+            Carry(tablet, new Vector3(-.16f, 1.09f, .34f), tabletTag);
             if (tabletScreen != null) tabletScreen.SetActive(true);
-            if (tabletTag != null) tabletTag.SetActive(false);
 
-            yield return StartCoroutine(WalkRodrigo(rodrigoRoute[1].position));
-            door.SetOpen(true);
-            while (door.OpenAmount < .9f) yield return null;
-            yield return new WaitForSeconds(.2f);
-            yield return StartCoroutine(WalkRodrigo(rodrigoRoute[2].position));
-            door.SetOpen(false);
-            yield return StartCoroutine(WalkRodrigo(rodrigoRoute[3].position));
-            yield return StartCoroutine(WalkRodrigo(rodrigoRoute[4].position));
-            yield return StartCoroutine(FaceRodrigo(HeadPosition()));
-            door.ReleaseControl();
+            Vector3 forward = seatSpawn != null ? Vector3.ProjectOnPlane(seatSpawn.forward, Vector3.up) : Vector3.forward;
+            if (forward.sqrMagnitude < .0001f) forward = Vector3.forward;
+            Vector3 talkPoint = seatSpawn != null ? seatSpawn.position + forward.normalized * 1.25f : participantDesk.position + forward.normalized * .5f;
+            talkPoint.y = rodrigoMotion.SeatPosition.y;
+            yield return StartCoroutine(rodrigoMotion.WalkTo(talkPoint));
+            yield return StartCoroutine(rodrigoMotion.Halt());
         }
 
-        void Carry(Transform item, Vector3 localPos, GameObject tag)
+        void Carry(Transform item, Vector3 localPosition, GameObject tag)
         {
             item.gameObject.SetActive(true);
             item.SetParent(rodrigo, false);
-            item.localPosition = localPos;
+            item.localPosition = localPosition;
             item.localRotation = Quaternion.identity;
             item.localScale = Vector3.one;
             if (tag != null) tag.SetActive(false);
         }
 
-        IEnumerator RodrigoPlacesMaterial()
+        IEnumerator ShowMaterialsOnDesk()
         {
             SessionRuntime.LogEvent("ACTO2_RODRIGO_COLOCA_MATERIAL");
             ComputeDeskTargets(out Vector3 folderPos, out Vector3 tabletPos, out Quaternion rot);
-            leanTarget = 26f;
-            while (lean < leanTarget - 1.5f) yield return null;
-            yield return StartCoroutine(MoveItem(folder, folderPos, rot, .75f));
+            yield return StartCoroutine(MoveItem(folder, folderPos, rot, .65f));
             PlaySfx(deskSource, folderClip, .9f);
             if (folderTag != null) folderTag.SetActive(true);
             yield return new WaitForSeconds(.3f);
-            yield return StartCoroutine(MoveItem(tablet, tabletPos, rot, .75f));
+            yield return StartCoroutine(MoveItem(tablet, tabletPos, rot, .65f));
             PlaySfx(deskSource, tabletClip, .9f);
             if (tabletTag != null) tabletTag.SetActive(true);
             yield return new WaitForSeconds(.4f);
-            leanTarget = 0f;
-            while (lean > 1f) yield return null;
+        }
+
+        IEnumerator RodrigoReturnsToSeat()
+        {
+            yield return StartCoroutine(rodrigoMotion.WalkTo(rodrigoMotion.StandPosition));
+            yield return StartCoroutine(rodrigoMotion.Halt());
+            yield return StartCoroutine(rodrigoMotion.SitDown(1.1f));
         }
 
         void ComputeDeskTargets(out Vector3 folderPos, out Vector3 tabletPos, out Quaternion rot)
@@ -382,7 +361,7 @@ namespace CrisisVR
             {
                 float k = Mathf.SmoothStep(0f, 1f, t / duration);
                 Vector3 p = Vector3.Lerp(p0, target, k);
-                p.y += Mathf.Sin(Mathf.PI * k) * .1f;
+                p.y += Mathf.Sin(Mathf.PI * k) * .08f;
                 item.SetPositionAndRotation(p, Quaternion.Slerp(r0, targetRot, k));
                 yield return null;
             }
@@ -394,81 +373,7 @@ namespace CrisisVR
             if (source != null && clip != null) source.PlayOneShot(clip, gain);
         }
 
-        // ---- Movimiento de Rodrigo (Miguel usa sus propias rutinas) ----------------------------------------------
-
-        IEnumerator WalkRodrigo(Vector3 target)
-        {
-            bool arrived = false;
-            while (!arrived)
-            {
-                Vector3 flat = target - rodrigo.position;
-                flat.y = 0f;
-                float dist = flat.magnitude;
-                float dt = Time.deltaTime;
-                float step = walkSpeed * dt;
-                if (dist <= Mathf.Max(step, .001f))
-                {
-                    rodrigo.position = new Vector3(target.x, RodrigoBaseY, target.z);
-                    arrived = true;
-                }
-                else
-                {
-                    Vector3 dir = flat / dist;
-                    walkPhase += dt * walkSpeed * 7f;
-                    Vector3 next = rodrigo.position + dir * step;
-                    next.y = RodrigoBaseY + Mathf.Abs(Mathf.Sin(walkPhase)) * .012f;
-                    rodrigo.position = next;
-                    rodrigo.rotation = Quaternion.RotateTowards(rodrigo.rotation, Quaternion.LookRotation(dir, Vector3.up), 220f * dt);
-                    yield return null;
-                }
-            }
-        }
-
-        IEnumerator FaceRodrigo(Vector3 worldPoint)
-        {
-            Vector3 d = worldPoint - rodrigo.position;
-            d.y = 0f;
-            if (d.sqrMagnitude < .0001f) yield break;
-            Quaternion goal = Quaternion.LookRotation(d.normalized, Vector3.up);
-            while (Quaternion.Angle(rodrigo.rotation, goal) > .5f)
-            {
-                rodrigo.rotation = Quaternion.RotateTowards(rodrigo.rotation, goal, 220f * Time.deltaTime);
-                yield return null;
-            }
-            rodrigo.rotation = goal;
-            rodrigo.position = new Vector3(rodrigo.position.x, RodrigoBaseY, rodrigo.position.z);
-        }
-
-        Vector3 HeadPosition()
-        {
-            var cam = Camera.main;
-            if (cam != null) return cam.transform.position;
-            return seatSpawn != null ? seatSpawn.position : participantDesk.position;
-        }
-
-        // Inclinación de Rodrigo al dejar el material: se impone en LateUpdate (Act1ProfessorMotion reescribe cabeza y torso al hablar).
-        void LateUpdate()
-        {
-            if (rodrigoBody == null || rodrigoHead == null) return;
-            if (Mathf.Abs(leanTarget - lean) > .01f)
-                lean = Mathf.MoveTowards(lean, leanTarget, 55f * Time.deltaTime);
-            if (lean <= .01f && leanTarget <= .01f)
-            {
-                if (lean != 0f)
-                {
-                    lean = 0f;
-                    rodrigoBody.localPosition = rodrigoBodyPos; rodrigoBody.localRotation = rodrigoBodyRot;
-                    rodrigoHead.localPosition = rodrigoHeadPos; rodrigoHead.localRotation = rodrigoHeadRot;
-                }
-                return;
-            }
-            Quaternion bodyQ = Quaternion.Euler(lean, 0f, 0f);
-            Act1PivotPose.Apply(rodrigoBody, rodrigoBodyPos, rodrigoBodyRot, HipPivot, bodyQ);
-            Quaternion neck = Quaternion.Euler(lean * .6f, 0f, 0f);
-            Vector3 p = NeckPivot + neck * (rodrigoHeadPos - NeckPivot);
-            rodrigoHead.localPosition = HipPivot + bodyQ * (p - HipPivot);
-            rodrigoHead.localRotation = bodyQ * (neck * rodrigoHeadRot);
-        }
+        // Rodrigo vuelve a sentarse después de terminar el diálogo.
 
         // ---- Utilidades ------------------------------------------------------------------------------------------
 
