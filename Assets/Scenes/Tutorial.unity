@@ -20235,7 +20235,7 @@ MonoBehaviour:
   onFinished:
     m_PersistentCalls:
       m_Calls: []
-  nextSceneName: Act1
+  nextSceneName: Acto1
   neutralConfirmation: Puedes continuar o seguir practicando.
   maxPanelDistance: 4.5
   maxFacingAngle: 60

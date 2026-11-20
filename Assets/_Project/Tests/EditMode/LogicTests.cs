@@ -141,6 +141,22 @@ namespace CrisisVR.Tests
         }
 
         [Test]
+        public void ResumenFinalMuestraLasTresDecisionesSinPuntajes()
+        {
+            var r = Nueva();
+            r.RecordAct1(true); r.CompleteAct1();
+            r.RecordAct2(2); r.CompleteAct2();
+            r.RecordAct3(4); r.CompleteAct3();
+
+            string summary = ClosingTexts.BuildSummary(r.Data);
+            Assert.That(summary, Does.Contain("1. Proyecto: Elegiste corregir el proyecto."));
+            Assert.That(summary, Does.Contain("2. Modalidad: Elegiste mantener el plan presencial."));
+            Assert.That(summary, Does.Contain("3. Reunión de equipo: Elegiste: «Prefiero esperar a ver qué deciden ustedes.»"));
+            foreach (string forbidden in ClosingTexts.ForbiddenForStudent)
+                Assert.That(summary.ToLowerInvariant(), Does.Not.Contain(forbidden));
+        }
+
+        [Test]
         public void ReporteInterrumpidoEnSituacionDosYCamposNulos()
         {
             var r = Nueva();

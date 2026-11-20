@@ -11,6 +11,38 @@ namespace CrisisVR
         // Pantalla final de la experiencia.
         public const string Title = "CRISIS VR — Experiencia completada";
         public const string Message = "Gracias por participar. Has completado las tres situaciones de esta experiencia.";
+        public const string FinalMessage = "Gracias por participar. La experiencia ha finalizado";
+        public const string FinalButtonLabel = "FINALIZAR EXPERIENCIA";
+
+        // Resumen descriptivo de las decisiones registradas. No asigna puntajes ni niveles.
+        public static string BuildSummary(SessionData session)
+        {
+            if (session == null) return "No hay registros disponibles.";
+
+            string act1 = !session.act1Registered
+                ? "Sin registro."
+                : session.Reintento
+                    ? "Elegiste corregir el proyecto."
+                    : "No seleccionaste una acción durante el tiempo disponible.";
+
+            string act2 = session.OpcionAdaptabilidad switch
+            {
+                1 => "Elegiste el plan virtual.",
+                2 => "Elegiste mantener el plan presencial.",
+                3 => "No seleccionaste una opción durante el tiempo disponible.",
+                _ => "Sin registro."
+            };
+
+            string act3 = session.OpcionTrabajoEnEquipo >= 1 && session.OpcionTrabajoEnEquipo <= 4
+                ? "Elegiste: «" + ReportTexts.Act3OptionText(session.OpcionTrabajoEnEquipo) + "»"
+                : "Sin registro.";
+
+            return string.Join("\n",
+                "Resumen de las tres situaciones",
+                "1. Proyecto: " + act1,
+                "2. Modalidad: " + act2,
+                "3. Reunión de equipo: " + act3);
+        }
 
         // Panel discreto para quien conduce la sesión (aparece unos segundos después; el estudiante no lo necesita).
         public const string ConductorCaption = "Para quien conduce la sesión";

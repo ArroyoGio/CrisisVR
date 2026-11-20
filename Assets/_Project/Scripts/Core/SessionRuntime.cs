@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Text;
 using UnityEngine;
 
 namespace CrisisVR
@@ -119,6 +121,60 @@ namespace CrisisVR
             if (recorder == null) return null;
             LastReportPath = ReportWriter.Write(recorder.Data);
             return LastReportPath;
+        }
+
+        // El botón final vuelve a escribir el reporte y compara el archivo cerrado con los datos
+        // completos de la sesión antes de permitir que la aplicación salga.
+        public static bool ConfirmAndSaveFinalReport(out string path, out string error)
+        {
+            path = null;
+            error = null;
+            SessionData data = Current;
+            if (data == null)
+            {
+                error = "No hay una sesión activa para confirmar.";
+                return false;
+            }
+
+            if (!data.sessionCompleted || data.endReason != SessionData.EndCompleted ||
+                !data.act1Registered || !data.act1Completed ||
+                !data.act2Registered || !data.act2Completed ||
+                !data.act3Registered || !data.act3Completed)
+            {
+                error = "La sesión todavía no tiene las tres situaciones registradas y completadas.";
+                return false;
+            }
+
+            string expected = ReportBuilder.Build(data);
+            path = WriteReport();
+            if (string.IsNullOrEmpty(path))
+            {
+                error = "No se pudo escribir el reporte descriptivo.";
+                return false;
+            }
+
+            try
+            {
+                if (!File.Exists(path))
+                {
+                    error = "El reporte no aparece en el almacenamiento persistente.";
+                    return false;
+                }
+
+                string saved = File.ReadAllText(path, new UTF8Encoding(false));
+                if (!string.Equals(saved, expected, StringComparison.Ordinal))
+                {
+                    error = "El reporte guardado no coincide con los registros de la sesión.";
+                    return false;
+                }
+            }
+            catch (Exception exception)
+            {
+                error = "No se pudo confirmar el reporte guardado: " + exception.Message;
+                return false;
+            }
+
+            return true;
         }
     }
 }

@@ -16,7 +16,7 @@ namespace CrisisVR.Editor
 {
     public static class YarnDialogueSetup
     {
-        const string ScenePath = "Assets/Scenes/Act1.unity";
+        const string ScenePath = "Assets/Scenes/Acto1.unity";
         const string ProjectPath = "Assets/_Project/Yarn/CrisisVR.yarnproject";
         const string PrefabGuid = "52571f68872914e24837210513edea1d";
         const string RootName = "CrisisVR Yarn Dialogue System";
@@ -29,7 +29,7 @@ namespace CrisisVR.Editor
 
             var scene = SceneManager.GetActiveScene();
             if (scene.path != ScenePath)
-                throw new InvalidOperationException("Abre Assets/Scenes/Act1.unity antes de configurar el diálogo.");
+                throw new InvalidOperationException("Abre Assets/Scenes/Acto1.unity antes de configurar el diálogo.");
 
             var project = AssetDatabase.LoadAssetAtPath<YarnProject>(ProjectPath);
             if (project == null || project.Program == null)
@@ -56,7 +56,9 @@ namespace CrisisVR.Editor
             runner.SetProject(project);
 
             system.transform.SetParent(camera.transform, false);
-            system.transform.localPosition = new Vector3(0, -0.28f, 1.3f);
+            // Keep the dialogue plane in front of nearby scene geometry while preserving
+            // its apparent size and vertical position in the headset.
+            system.transform.localPosition = new Vector3(0, -0.129f, 0.6f);
             system.transform.localRotation = Quaternion.identity;
             system.transform.localScale = Vector3.one;
 
@@ -100,7 +102,7 @@ namespace CrisisVR.Editor
             rect.sizeDelta = new Vector2(1920, 1080);
             rect.localPosition = Vector3.zero;
             rect.localRotation = Quaternion.identity;
-            rect.localScale = Vector3.one * 0.00058f;
+            rect.localScale = Vector3.one * 0.000268f;
 
             var scaler = canvas.GetComponent<CanvasScaler>();
             if (scaler != null)
@@ -121,7 +123,9 @@ namespace CrisisVR.Editor
             if (presenter != null)
             {
                 presenter.autoAdvance = false;
-                presenter.useFadeEffect = true;
+                // El fade comparte token de cancelación con el avance de Yarn. Un toque rápido
+                // durante la entrada puede cancelar la línea antes de que el CanvasGroup llegue a 1.
+                presenter.useFadeEffect = false;
                 presenter.lettersPerSecond = 42;
                 if (presenter.lineText != null)
                 {
