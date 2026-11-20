@@ -20,6 +20,9 @@ namespace CrisisVR
 
         public string CurrentSpeaker { get; private set; }
 
+        // La videollamada del Acto 3 sobre la laptop (Act3MeetingInvite) enciende el recuadro de quien habla.
+        public event Action<string> SpeakerChanged;
+
         public override YarnTask RunLineAsync(LocalizedLine line, LineCancellationToken token)
         {
             SetSpeaker(line.CharacterName);
@@ -37,6 +40,7 @@ namespace CrisisVR
         void SetSpeaker(string characterName)
         {
             CurrentSpeaker = characterName;
+            SpeakerChanged?.Invoke(characterName);
             foreach (var speaker in speakers)
             {
                 bool speaking = !string.IsNullOrEmpty(characterName)

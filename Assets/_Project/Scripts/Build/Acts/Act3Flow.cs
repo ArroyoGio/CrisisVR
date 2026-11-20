@@ -24,6 +24,8 @@ namespace CrisisVR
         [SerializeField] XRSimpleInteractable optionD;
         [SerializeField] TMP_Text instructionText;
         [SerializeField] Act1TransitionCard transitionCard;
+        // Opcional (solo Acto1.unity): la videollamada se muestra en la pantalla de la laptop, sin tarjeta de transición. Sin asignar, el flujo no cambia.
+        [SerializeField] Act3MeetingInvite meeting;
 
         readonly DecisionTimer reminder = new DecisionTimer(ReminderDelay);
         bool started;
@@ -77,9 +79,24 @@ namespace CrisisVR
             if (callScreen != null) callScreen.SetActive(true);
             if (optionsRoot != null) optionsRoot.SetActive(false);
             SetOptionsActive(false);
+            Act3OptionBoards.Prepare(optionA, optionB, optionC, optionD);
+
+            if (meeting != null && meeting.IsReady)
+            {
+                _ = RunMeeting();
+                return;
+            }
 
             if (transitionCard != null) transitionCard.ShowEntry(3, () => _ = Run());
             else _ = Run();
+        }
+
+        async YarnTask RunMeeting()
+        {
+            await meeting.ShowCall();
+            if (this == null) return;
+            SessionRuntime.LogEvent("ACTO3_REUNION_UNIDO");
+            await Run();
         }
 
         async YarnTask Run()
@@ -119,6 +136,8 @@ namespace CrisisVR
             SetOptionsActive(false);
             if (optionsRoot != null) optionsRoot.SetActive(false);
             SessionRuntime.RecordAct3(code);
+            // Las expresiones de Lucía, Andrés y Mateo en la videollamada cambian según la respuesta elegida.
+            if (meeting != null) meeting.SetReaction(code);
             _ = Resolve(code);
         }
 
@@ -137,6 +156,7 @@ namespace CrisisVR
             await PlayNode("Act3_Cierre");
             if (this == null) return;
             if (callScreen != null) callScreen.SetActive(false);
+            if (meeting != null) meeting.EndCall();
             // Fin del Acto 3: sesión completa y reporte final. Desde aquí ya no se puede pausar,
             // para que TERMINAR SESIÓN no actúe sobre una sesión ya cerrada.
             var pauseMenu = FindAnyObjectByType<PauseMenu>();

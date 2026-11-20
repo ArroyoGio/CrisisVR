@@ -255,7 +255,7 @@ public class Acto1Acto2TransicionPlayTests
         // ---- Verificaciones ----
         Assert.IsTrue(seatedAlways, "El participante debió permanecer sentado con el movimiento bloqueado durante toda la transición.");
         Assert.Less(maxHeadDrift, .4f, "El participante no debe desplazarse durante la transición.");
-        CollectionAssert.AreEqual(new[] { "WaitingParticipant", "Farewell", "MiguelGathers", "MiguelLeaving", "MiguelGone", "Notice", "RodrigoPresenting", "RodrigoSpeaking", "RodrigoReturning", "Done" },
+        CollectionAssert.AreEqual(new[] { "WaitingParticipant", "Farewell", "MiguelGathers", "MiguelLeaving", "MiguelGone", "Notice", "RodrigoPresenting", "RodrigoSpeaking" },
             stagesSeen.Where(s => s != "Idle").ToArray(), "Orden de etapas incorrecto.");
 
         // Textos exactos, en orden.
@@ -274,7 +274,9 @@ public class Acto1Acto2TransicionPlayTests
         Assert.IsTrue(rodrigoStoodUp, "Rodrigo debía levantarse de su asiento.");
         Assert.Greater(rodrigoMaxDistanceFromSeat, .75f, "Rodrigo debía acercarse al participante desde su sitio.");
         Assert.Less(rodrigoMaxJump, .25f, "Rodrigo dio un salto de posición (aparición/teletransporte).");
-        Assert.Less(Vector3.Distance(rodrigoSeatedPosition, rodrigoGo.transform.position), .05f, "Rodrigo debía volver a su asiento al terminar.");
+        // Rodrigo espera junto al participante mientras decide; vuelve a su asiento solo después de la decisión.
+        Assert.AreEqual("RodrigoWaiting", Handoff(c), "Rodrigo debe esperar la decisión del participante.");
+        Assert.Less(Vector3.Distance(Head().transform.position, rodrigoGo.transform.position), 2.2f, "Rodrigo debe permanecer cerca del participante mientras decide.");
 
         // Carpeta y tablet sobre la cara superior del pupitre, a derecha e izquierda del participante.
         var folder = GameObject.Find("carpeta_plan_original");
@@ -310,6 +312,7 @@ public class Acto1Acto2TransicionPlayTests
             nextLine.Invoke(c.runner, null);
             yield return new WaitForSecondsRealtime(.25f);
         }
+        Assert.Less(Vector3.Distance(rodrigoSeatedPosition, rodrigoGo.transform.position), .05f, "Rodrigo debía volver a su asiento tras la decisión.");
         Assert.IsTrue(Has("ACTO2_PLAN_ORIGINAL"));
         Assert.IsTrue(Has("ACTO2_COMPLETADO"));
     }

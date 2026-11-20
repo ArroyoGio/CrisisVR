@@ -19,7 +19,7 @@ namespace CrisisVR
     [DisallowMultipleComponent]
     public sealed class Act2Handoff : MonoBehaviour
     {
-        public enum Stage { Idle, WaitingParticipant, Farewell, MiguelGathers, MiguelLeaving, MiguelGone, Notice, RodrigoPresenting, RodrigoSpeaking, RodrigoReturning, Done }
+        public enum Stage { Idle, WaitingParticipant, Farewell, MiguelGathers, MiguelLeaving, MiguelGone, Notice, RodrigoPresenting, RodrigoSpeaking, RodrigoWaiting, RodrigoReturning, Done }
 
         [Header("Personajes y puerta")]
         [SerializeField] Act1MiguelDeskRoutine miguel;
@@ -36,7 +36,11 @@ namespace CrisisVR
         [SerializeField] Transform participantDesk;
         [Tooltip("Asiento del participante (orientación en la que queda sentado).")]
         [SerializeField] Transform seatSpawn;
-        [SerializeField] float itemOffsetX = .34f;
+        [SerializeField] float itemOffsetX = .30f;
+        [Tooltip("Desplazamiento de los materiales hacia el participante (negativo) para que queden al alcance de la mano.")]
+        [SerializeField] float itemOffsetZ = -.12f;
+        [Tooltip("Celular del estudiante: se deja sobre el pupitre entre la tablet y la carpeta, más cerca del participante.")]
+        [SerializeField] Act2PhoneBuzz phone;
 
         [Header("Ruta de Miguel (puntos en el mundo, en planta)")]
         [Tooltip("0 y 1: tramo por el aula; 2: aquí empieza a abrirse la puerta; 3: ya fuera, en el pasillo; 4: se aleja por el pasillo hasta quedar tras el muro.")]
@@ -46,6 +50,8 @@ namespace CrisisVR
         [SerializeField] string farewellNode = "Acto1_Despedida";
         [SerializeField] string noticeNode = "Acto1_Aviso_Institucional";
         [SerializeField] string arrivalNode = "Acto1_Rodrigo_Llegada";
+        [Tooltip("Despedida de Rodrigo tras su reacción a la decisión; vacío = sin despedida.")]
+        [SerializeField] string rodrigoFarewellNode = "Acto2_Rodrigo_Despedida";
         [SerializeField] string noticeTitle = "AVISO INSTITUCIONAL";
         [SerializeField, TextArea] string noticeBody = "Debido a una reorganización académica, la práctica programada para hoy cambia de modalidad presencial a virtual. Se han reorganizado los grupos de trabajo.";
 
@@ -159,6 +165,7 @@ namespace CrisisVR
             await YarnTask.Yield();
             await YarnTask.Yield();
             if (this == null) return;
+            PlacePhoneOnDesk();
 
             // 1-2. El participante sigue sentado en su carpeta, con el movimiento bloqueado.
             stage = Stage.WaitingParticipant;
@@ -180,6 +187,9 @@ namespace CrisisVR
             if (this == null) return;
 
             // 6-7. Miguel ya salió: notificación institucional y aviso.
+            // Miguel ya está fuera: se mantiene un instante la etapa MiguelGone para que sea observable antes de pasar al aviso.
+            await Run(Wait(.15f));
+            if (this == null) return;
             stage = Stage.Notice;
             await Run(Wait(silenceBeforeNotice));
             if (this == null) return;
@@ -207,10 +217,38 @@ namespace CrisisVR
             await flow.PlayDialogue(arrivalNode);
             if (this == null) return;
             rodrigoMotion.SetSpeaking(false);
+            // Rodrigo se queda cerca del participante, esperando su decisión. Vuelve a su asiento cuando Act2Flow llama a ReturnRodrigoToSeat().
+            stage = Stage.RodrigoWaiting;
+        }
+
+        /// <summary>Tras su reacción, Rodrigo se despide y da por terminada la conversación (sigue junto al participante hasta que ReturnRodrigoToSeat lo manda de vuelta).</summary>
+        public async YarnTask RodrigoFarewell(Act2Flow flow)
+        {
+            if (flow == null || stage != Stage.RodrigoWaiting || rodrigoMotion == null || string.IsNullOrEmpty(rodrigoFarewellNode)) return;
+            SessionRuntime.LogEvent("ACTO2_RODRIGO_DESPEDIDA");
+            rodrigoMotion.SetSpeaking(true);
+            await flow.PlayDialogue(rodrigoFarewellNode);
+            if (this == null) return;
+            rodrigoMotion.SetSpeaking(false);
+        }
+
+        /// <summary>Tras la decisión y la reacción de Rodrigo: regresa a su asiento y se sienta.</summary>
+        public async YarnTask ReturnRodrigoToSeat()
+        {
+            if (stage != Stage.RodrigoWaiting || rodrigoMotion == null) return;
             stage = Stage.RodrigoReturning;
             await Run(RodrigoReturnsToSeat());
             if (this == null) return;
             stage = Stage.Done;
+        }
+
+        void PlacePhoneOnDesk()
+        {
+            if (phone == null || participantDesk == null) return;
+            ComputeDeskTargets(out Vector3 f, out Vector3 t, out Quaternion rot);
+            Vector3 fwd = rot * Vector3.forward;
+            Vector3 pos = (f + t) * .5f - fwd * .09f + Vector3.up * .005f;
+            phone.PlaceAt(pos, rot * Quaternion.Euler(0f, 8f, 0f));
         }
 
         async YarnTask WaitParticipantSeated()
@@ -347,8 +385,8 @@ namespace CrisisVR
             fwd = fwd.sqrMagnitude < .0001f ? Vector3.forward : fwd.normalized;
             Vector3 right = Vector3.Cross(Vector3.up, fwd);
             Vector3 top = new Vector3(b.center.x, b.max.y + .001f, b.center.z);
-            folderPos = top + right * itemOffsetX;
-            tabletPos = top - right * itemOffsetX;
+            folderPos = top + right * itemOffsetX + fwd * itemOffsetZ;
+            tabletPos = top - right * itemOffsetX + fwd * itemOffsetZ;
             rot = Quaternion.LookRotation(fwd, Vector3.up);
         }
 
