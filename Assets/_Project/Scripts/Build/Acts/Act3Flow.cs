@@ -156,7 +156,13 @@ namespace CrisisVR
             await PlayNode("Act3_Cierre");
             if (this == null) return;
             if (callScreen != null) callScreen.SetActive(false);
-            if (meeting != null) meeting.EndCall();
+            if (meeting != null)
+            {
+                // Despedida con gestos, salida de los tres, fin de la llamada y aviso «La reunión ha finalizado».
+                // Va antes de CompleteAct3: después de cerrar el Acto 3 el registro de la sesión queda cerrado.
+                await meeting.PlayFarewell();
+                if (this == null) return;
+            }
             // Fin del Acto 3: sesión completa y reporte final. Desde aquí ya no se puede pausar,
             // para que TERMINAR SESIÓN no actúe sobre una sesión ya cerrada.
             var pauseMenu = FindAnyObjectByType<PauseMenu>();

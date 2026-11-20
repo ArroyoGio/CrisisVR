@@ -1,38 +1,38 @@
 CrisisVR — 24 combinaciones en Play Mode (Editor, sin visor)
-Fecha: 2026-11-09 21:54 · Unity 6000.3.9f1
+Fecha: 2026-11-20 13:11 · Unity 6000.3.9f1
 Decisiones por el mismo punto que el rayo XR; CONTINUAR simulado con RequestNextLine; esperas vencidas con DebugExpire.
 
-[OK]    01. Acto1=corregir · Acto2=1 · Acto3=A — CrisisVR_CVR-20261109-215429-0A82.txt (17 s)
-[OK]    02. Acto1=corregir · Acto2=1 · Acto3=B — CrisisVR_CVR-20261109-215449-252B.txt (17 s)
-[OK]    03. Acto1=corregir · Acto2=1 · Acto3=C — CrisisVR_CVR-20261109-215506-0E34.txt (17 s)
-[OK]    04. Acto1=corregir · Acto2=1 · Acto3=D — CrisisVR_CVR-20261109-215523-B2B5.txt (17 s)
-[OK]    05. Acto1=corregir · Acto2=2 · Acto3=A — CrisisVR_CVR-20261109-215540-F949.txt (17 s)
-[OK]    06. Acto1=corregir · Acto2=2 · Acto3=B — CrisisVR_CVR-20261109-215557-D8B9.txt (17 s)
-[OK]    07. Acto1=corregir · Acto2=2 · Acto3=C — CrisisVR_CVR-20261109-215614-7259.txt (17 s)
-[OK]    08. Acto1=corregir · Acto2=2 · Acto3=D — CrisisVR_CVR-20261109-215631-396F.txt (17 s)
-[OK]    09. Acto1=corregir · Acto2=3 · Acto3=A — CrisisVR_CVR-20261109-215648-D273.txt (17 s)
-[OK]    10. Acto1=corregir · Acto2=3 · Acto3=B — CrisisVR_CVR-20261109-215706-5F8F.txt (17 s)
-[OK]    11. Acto1=corregir · Acto2=3 · Acto3=C — CrisisVR_CVR-20261109-215723-DA7A.txt (17 s)
-[OK]    12. Acto1=corregir · Acto2=3 · Acto3=D — CrisisVR_CVR-20261109-215740-A09F.txt (18 s)
-[OK]    13. Acto1=no actúa · Acto2=1 · Acto3=A — CrisisVR_CVR-20261109-215758-8EBF.txt (18 s)
-[OK]    14. Acto1=no actúa · Acto2=1 · Acto3=B — CrisisVR_CVR-20261109-215816-DB1E.txt (18 s)
-[OK]    15. Acto1=no actúa · Acto2=1 · Acto3=C — CrisisVR_CVR-20261109-215834-DF2B.txt (17 s)
-[OK]    16. Acto1=no actúa · Acto2=1 · Acto3=D — CrisisVR_CVR-20261109-215850-73D6.txt (17 s)
-[OK]    17. Acto1=no actúa · Acto2=2 · Acto3=A — CrisisVR_CVR-20261109-215907-A107.txt (17 s)
-[OK]    18. Acto1=no actúa · Acto2=2 · Acto3=B — CrisisVR_CVR-20261109-215924-7AED.txt (18 s)
-[OK]    19. Acto1=no actúa · Acto2=2 · Acto3=C — CrisisVR_CVR-20261109-215942-F460.txt (17 s)
-[OK]    20. Acto1=no actúa · Acto2=2 · Acto3=D — CrisisVR_CVR-20261109-215959-2285.txt (17 s)
-[OK]    21. Acto1=no actúa · Acto2=3 · Acto3=A — CrisisVR_CVR-20261109-220016-4953.txt (17 s)
-[OK]    22. Acto1=no actúa · Acto2=3 · Acto3=B — CrisisVR_CVR-20261109-220033-6FE9.txt (17 s)
-[OK]    23. Acto1=no actúa · Acto2=3 · Acto3=C — CrisisVR_CVR-20261109-220050-7C99.txt (17 s)
-[OK]    24. Acto1=no actúa · Acto2=3 · Acto3=D — CrisisVR_CVR-20261109-220106-FACC.txt (17 s)
+[OK]    01. Acto1=corregir · Acto2=1 · Acto3=A — CrisisVR_CVR-20261120-131124-61FF.txt (17 s)
+[OK]    02. Acto1=corregir · Acto2=1 · Acto3=B — CrisisVR_CVR-20261120-131144-DCF3.txt (18 s)
+[OK]    03. Acto1=corregir · Acto2=1 · Acto3=C — CrisisVR_CVR-20261120-131202-4210.txt (18 s)
+[OK]    04. Acto1=corregir · Acto2=1 · Acto3=D — CrisisVR_CVR-20261120-131220-08F4.txt (18 s)
+[OK]    05. Acto1=corregir · Acto2=2 · Acto3=A — CrisisVR_CVR-20261120-131238-86B2.txt (18 s)
+[OK]    06. Acto1=corregir · Acto2=2 · Acto3=B — CrisisVR_CVR-20261120-131256-3CBD.txt (18 s)
+[OK]    07. Acto1=corregir · Acto2=2 · Acto3=C — CrisisVR_CVR-20261120-131314-56F7.txt (18 s)
+[OK]    08. Acto1=corregir · Acto2=2 · Acto3=D — CrisisVR_CVR-20261120-131332-0CC8.txt (18 s)
+[OK]    09. Acto1=corregir · Acto2=3 · Acto3=A — CrisisVR_CVR-20261120-131350-4FC4.txt (18 s)
+[OK]    10. Acto1=corregir · Acto2=3 · Acto3=B — CrisisVR_CVR-20261120-131408-219B.txt (18 s)
+[OK]    11. Acto1=corregir · Acto2=3 · Acto3=C — CrisisVR_CVR-20261120-131426-C20C.txt (18 s)
+[OK]    12. Acto1=corregir · Acto2=3 · Acto3=D — CrisisVR_CVR-20261120-131443-C9F8.txt (18 s)
+[OK]    13. Acto1=no actúa · Acto2=1 · Acto3=A — CrisisVR_CVR-20261120-131501-912A.txt (18 s)
+[OK]    14. Acto1=no actúa · Acto2=1 · Acto3=B — CrisisVR_CVR-20261120-131519-5E8F.txt (18 s)
+[OK]    15. Acto1=no actúa · Acto2=1 · Acto3=C — CrisisVR_CVR-20261120-131537-1029.txt (17 s)
+[OK]    16. Acto1=no actúa · Acto2=1 · Acto3=D — CrisisVR_CVR-20261120-131554-1E27.txt (18 s)
+[OK]    17. Acto1=no actúa · Acto2=2 · Acto3=A — CrisisVR_CVR-20261120-131612-D547.txt (18 s)
+[OK]    18. Acto1=no actúa · Acto2=2 · Acto3=B — CrisisVR_CVR-20261120-131630-3E5A.txt (18 s)
+[OK]    19. Acto1=no actúa · Acto2=2 · Acto3=C — CrisisVR_CVR-20261120-131647-9E32.txt (18 s)
+[OK]    20. Acto1=no actúa · Acto2=2 · Acto3=D — CrisisVR_CVR-20261120-131705-F681.txt (18 s)
+[OK]    21. Acto1=no actúa · Acto2=3 · Acto3=A — CrisisVR_CVR-20261120-131723-2E57.txt (18 s)
+[OK]    22. Acto1=no actúa · Acto2=3 · Acto3=B — CrisisVR_CVR-20261120-131740-0595.txt (18 s)
+[OK]    23. Acto1=no actúa · Acto2=3 · Acto3=C — CrisisVR_CVR-20261120-131758-255B.txt (17 s)
+[OK]    24. Acto1=no actúa · Acto2=3 · Acto3=D — CrisisVR_CVR-20261120-131816-65FB.txt (18 s)
 
 Resultado: 24/24 combinaciones correctas.
 
 Último reporte generado:
 CRISIS VR — REPORTE DESCRIPTIVO DE SESIÓN
-Código de sesión: CVR-20261109-220106-FACC
-Fecha y hora de inicio: 2026-11-09 22:01
+Código de sesión: CVR-20261120-131816-65FB
+Fecha y hora de inicio: 2026-11-20 13:18
 Versión de la aplicación: 0.1.0
 Estado de la sesión: Completa
 

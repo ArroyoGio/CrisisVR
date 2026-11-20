@@ -49,6 +49,31 @@ namespace CrisisVR
             StartCoroutine(Fade(canvasGroup.alpha, 0f, completed));
         }
 
+        // Fundido libre a un nivel de opacidad, sin texto. Lo usa el cierre de la experiencia (de la escena a la oscuridad y de vuelta).
+        // No cambia ninguna tarjeta ni transición existente.
+        public float Alpha => canvasGroup != null ? canvasGroup.alpha : 0f;
+
+        public void FadeTo(float alpha, float seconds, Action completed = null)
+        {
+            if (canvasGroup == null) canvasGroup = GetComponent<CanvasGroup>();
+            StopAllCoroutines();
+            if (label != null && alpha > 0f) label.text = string.Empty;
+            StartCoroutine(FadeOver(canvasGroup.alpha, Mathf.Clamp01(alpha), Mathf.Max(.01f, seconds), completed));
+        }
+
+        IEnumerator FadeOver(float start, float end, float seconds, Action completed)
+        {
+            float elapsed = 0f;
+            while (elapsed < seconds)
+            {
+                if (!GamePause.IsPaused) elapsed += Time.unscaledDeltaTime;
+                canvasGroup.alpha = Mathf.Lerp(start, end, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / seconds)));
+                yield return null;
+            }
+            canvasGroup.alpha = end;
+            completed?.Invoke();
+        }
+
         IEnumerator Fade(float start, float end, Action completed)
         {
             float elapsed = 0f;
