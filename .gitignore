@@ -15,6 +15,23 @@
 /[Uu]ser[Ss]ettings/
 *.log
 
+# CrisisVR: local experiments, generated evidence and VCS workspace metadata
+/Backups*/
+/Captures/
+/Captures_Profiler/
+/ProfilerCaptures/
+/TestResults/
+/LAB9/
+/LabResults.txt
+/.plastic/
+/ignore.conf
+/Assets/Screenshots/
+/Assets/LAB12_Evidence/
+/Assets/_Recovery/
+/Assets/_Project/Scripts/Lab/
+*.bak
+*.bak.meta
+
 # By default unity supports Blender asset imports, *.blend1 blender files do not need to be commited to version control.
 *.blend1
 *.blend1.meta
@@ -106,5 +123,4 @@ InitTestScene*.unity*
 /UIElementsSchema/
 
 # Auto-generated cache in Assets folder
-/[Aa]ssets/[Ss]ceneDependencyCache*Captures_Profiler/
-Captures_Profiler/
+/[Aa]ssets/[Ss]ceneDependencyCache*
