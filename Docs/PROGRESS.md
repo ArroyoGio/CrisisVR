@@ -146,3 +146,37 @@
 - Uso de IA: se continuó el trabajo previo de Claude; Codex implementó la separación de malla, el transformador XRI y la configuración de la escena.
 - Corrección posterior: la escena y el preparador ahora guardan la tapa a rotación local identidad (0°). En el arranque de Play Mode, `XRGrabInteractable.isSelected` fue falso, el ángulo contra la pose cerrada fue 0°, el padre siguió siendo `Bisagra_Laptop` y no había Animator ni Animation en la jerarquía de la tapa. Ver `Docs/evidence/Act1_laptop_estado_inicial_playmode.txt`.
 
+## 2026-11-27 — T-14, unificación del seguimiento de cabeza XR
+
+- Agente: Codex (GPT-6).
+- Se centralizó la configuración de `XROrigin` en `XRTrackingConfiguration` y se aplicó desde el menú, el tutorial y el director de ambos actos. Con visor activo se solicita tracking desde el suelo y offset cero; el modo Device con 1.6 m queda para el simulador del Editor.
+- Unity Editor 6000.3.9f1 reimportó y compiló los scripts sin errores C#. La consola mostró advertencias previas en otros scripts. No se ejecutaron pruebas ni se probó en Quest.
+- Estado: **SIN VERIFICAR** según §4: falta compilación batch con log y validación en el visor. No se generó evidencia en `Docs/evidence/`.
+- Pendiente: probar que el giro físico de cabeza se sienta igual al recorrer las cuatro escenas del build en Quest 3.
+- Uso de IA: Codex (GPT-6) centralizó la configuración de seguimiento XR.
+
+## 2026-11-27 — T-16, corrección de poses XR sin acción de Input System
+
+- Agente: Codex (GPT-6).
+- En Play Mode de `MainMenu`, OpenXR reportó HMD activo y una pose de cabeza aproximada de `(0.03, 0.95, 0.14)`, mientras `Main Camera` seguía en `(0, 0, 0)` y su acción `TrackedPoseDriver` no tenía control activo. Se comprobó aplicando la pose reportada directamente en la cámara; esta coincidió con la pose del dispositivo.
+- Se añadió `XRTrackedPoseBridge`, activado por la inicialización común de `XROrigin`. Lee las poses OpenXR de cabeza y manos y las aplica a cámara y controladores para que el rig refleje la pose rastreada incluso cuando no llega la acción de pose de Input System.
+- Unity Editor 6000.3.9f1 compiló el cambio sin errores; quedaron advertencias anteriores de otros scripts. Al terminar la compilación, Play Mode se detuvo por la recarga de scripts. No se reanudó una prueba de movimiento real en esta sesión y no se validó en Quest.
+- Estado: **COMPILA**. Pendiente: volver a Play Mode con Quest conectado y confirmar altura de vista y seguimiento de ambos mandos; no se generó evidencia en `Docs/evidence/`.
+- Uso de IA: Codex (GPT-6) diagnosticó y corrigió la aplicación de poses de tracking.
+
+## 2026-11-27 — T-15, retiro de Act1 del build
+
+- Agente: Codex (GPT-6).
+- Se quitó `Assets/Scenes/Act1.unity` de Build Settings. `EditorBuildSetup` ya no la añade en su lista propia y descarta cualquier entrada antigua; la escena `Act1.unity` se conserva en el proyecto.
+- Unity Editor 6000.3.9f1 recompiló el configurador y actualizó la lista a tres escenas habilitadas: `MainMenu`, `Tutorial` y `Acto1`. No se ejecutó una compilación de player ni pruebas.
+- Estado: **SIN VERIFICAR** según §4; falta build batch y validación en Quest.
+- Uso de IA: Codex (GPT-6) retiró la escena obsoleta de la lista de build y evitó que el configurador la restaure.
+
+## 2026-11-27 — T-17, encuadre del canvas de MainMenu
+
+- Agente: Codex (GPT-6).
+- Se ajustaron únicamente los dos canvas de MainMenu (`Panel inicial` y `Panel bienvenida`): altura y=1.6 m, distancia z=2.55 m y escala uniforme 0.0011 para que el contenido entre mejor en la vista.
+- Unity guardó `Assets/Scenes/MainMenu.unity`. La posición quedó comprobada en Edit Mode; no se hizo una nueva comprobación visual en Quest después de este ajuste.
+- Estado: **SIN VERIFICAR**; falta confirmar en el visor que el canvas completo se lee mirando al frente.
+- Uso de IA: Codex (GPT-6) ajustó los canvas de MainMenu.
+

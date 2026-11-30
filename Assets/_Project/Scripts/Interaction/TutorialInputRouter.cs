@@ -46,26 +46,13 @@ namespace CrisisVR
             if (origin == null) return;
             playerOrigin = origin;
 
-            // La locomoción transforma únicamente el rig, nunca TutorialRoot ni el aula.
-            origin.Origin = origin.gameObject;
-            origin.CameraYOffset = 1.6f;
-            // El simulador parte de una pose relativa al dispositivo; Quest usa su suelo real.
-            origin.RequestedTrackingOriginMode = Application.isEditor
-                ? XROrigin.TrackingOriginMode.Device
-                : XROrigin.TrackingOriginMode.Floor;
-
-            // Inicializar una sola vez; no seguir ni compensar la cámara cada fotograma.
-            if (origin.CameraFloorOffsetObject != null)
-            {
-                var offset = origin.CameraFloorOffsetObject.transform;
-                var position = offset.localPosition;
-                position.y = Application.isEditor ? origin.CameraYOffset : 0f;
-                offset.localPosition = position;
-            }
+            // Solo configura el origen una vez; no modifica la pose real de la cámara por fotograma.
+            XRTrackingConfiguration.Configure(origin);
         }
         void OnEnable() { leftStick.Enable(); rightStick.Enable(); }
         void Start()
         {
+            StartCoroutine(XRTrackingConfiguration.ConfigureWhenReady(playerOrigin));
             if (movement != null) movement.moveSpeed = WalkSpeed;
             ApplyScheme();
             InitializeControllerAffordances();

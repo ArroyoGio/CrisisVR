@@ -13,11 +13,13 @@ namespace CrisisVR
         {
             "Assets/Scenes/MainMenu.unity",
             "Assets/Scenes/Tutorial.unity",
-            "Assets/Scenes/Act1.unity",
+            "Assets/Scenes/Acto1.unity",
         };
 
         // Escena de plantilla: no se borra, solo se deshabilita del build.
         const string EscenaPlantilla = "Assets/Scenes/SampleScene.unity";
+        // Act1 fue reemplazada por Acto1 y no debe volver a añadirse al build.
+        const string EscenaRetirada = "Assets/Scenes/Act1.unity";
 
         static bool enCurso;
 
@@ -65,6 +67,10 @@ namespace CrisisVR
                     if (escena.path == EscenaPlantilla && escena.enabled)
                     {
                         escena.enabled = false;
+                        hayCambio = true;
+                    }
+                    else if (escena.path == EscenaRetirada)
+                    {
                         hayCambio = true;
                     }
                     else if (!lista.Contains(escena) && escena.path != EscenaPlantilla)

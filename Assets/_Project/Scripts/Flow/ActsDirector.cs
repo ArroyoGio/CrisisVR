@@ -26,6 +26,8 @@ namespace CrisisVR
         void Awake()
         {
             GamePause.Reset();
+            StartCoroutine(XRTrackingConfiguration.ConfigureWhenReady(
+                FindAnyObjectByType<Unity.XR.CoreUtils.XROrigin>()));
             foreach (var provider in FindObjectsByType<ContinuousMoveProvider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 provider.moveSpeed = WalkSpeed;
             if (act1 == null) act1 = FindAnyObjectByType<Act1Flow>();

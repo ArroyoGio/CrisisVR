@@ -41,21 +41,7 @@ void Awake()
             ShowPanel(false);
 
             var origin = FindFirstObjectByType<Unity.XR.CoreUtils.XROrigin>(FindObjectsInactive.Include);
-            if (origin != null)
-            {
-                origin.Origin = origin.gameObject;
-                origin.CameraYOffset = 1.6f;
-                origin.RequestedTrackingOriginMode = Application.isEditor
-                    ? Unity.XR.CoreUtils.XROrigin.TrackingOriginMode.Device
-                    : Unity.XR.CoreUtils.XROrigin.TrackingOriginMode.Floor;
-                if (origin.CameraFloorOffsetObject != null)
-                {
-                    var offset = origin.CameraFloorOffsetObject.transform;
-                    var position = offset.localPosition;
-                    position.y = Application.isEditor ? origin.CameraYOffset : 0f;
-                    offset.localPosition = position;
-                }
-            }
+            StartCoroutine(XRTrackingConfiguration.ConfigureWhenReady(origin));
 
             // En el menú, el gatillo del mando derecho activa el botón de inicio.
             var interactors = FindObjectsByType<NearFarInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
