@@ -1,17 +1,61 @@
 # CONTINUIDAD – PERSONAJE BASE CRISISVR
-_Última actualización: 2026-11-28 ~21:50 (sesión 8: mini-prueba vertical COMPLETA en Unity; pendiente solo el visto bueno visual del usuario)_
+_Última actualización: 2026-11-29 03:44 (sesión 10: reemplazo de los 14 en Acto1 verificado, parpadeo al sentarse corregido, Act1ProjectReturn probado; ver sección 13; plan de Miguel/Rodrigo/pasillo en sección 14)_
 
 Objetivo: corregir proporciones del cuerpo (torso, brazos, piernas, manos, pies) del personaje base de estudiante adolescente, **sin tocar cabeza, rostro ni cabello**, adaptando rig/pesos, conservando las 4 animaciones y las expresiones, y actualizando el prefab de Unity.
 
 <!-- BEGIN:ESTADO -->
 ## 1. ESTADO ACTUAL
+- **Sesión 10 (ver sección 13):** los 14 alumnos nuevos YA están colocados en `Alumno_01..14` de Acto1 (el modelo antiguo queda desactivado como `_Legacy_Antiguo`); parpadeo al sentarse corregido en `Act1StudentRigDriver`; test PlayMode de la secuencia de Acto 1 PASA; protegidos intactos. **Siguiente:** aprobar el plan de la sección 14 (Miguel, Rodrigo y 3 personas del pasillo).
 - **Modelo base (sesiones 1-4): COMPLETO y sin cambios** (FBX v5, prefab `CVR_PersonajeBase`, controller, materiales base).
-- **Piloto `CVR_Est_01_Piloto`: APROBADO, NO modificar.** Est_02…Est_14 aún NO creados.
+- **Piloto `CVR_Est_01_Piloto`: APROBADO, NO modificar.** Est_02…Est_14 CREADOS en la sesión 9 (ver 12.1).
 - **Sesión 7 (mini-prueba vertical de variantes, 1 peinado + 1 chompa casual + 1 lentes): Blender COMPLETO y verificado; Unity A MEDIAS.** Hecho: copia de trabajo `CrisisVR_Variantes.blend`, 3 piezas, 3 FBX de catálogo exportados e importados en Unity (solo los FBX y sus .meta). **NO hecho: acople en Unity (`CVRAttachPiece`), variante `CVR_Est_Prueba_Catalogo`, prueba de las 4 animaciones/expresiones en Unity y capturas** (ver sección 11). Motivo: en la última tanda el MCP de Unity no estaba conectado; solo se pudo verificar por archivos y en Blender.
 - **Errores encontrados que corregir:** ninguno confirmado. Hay 3 puntos a revisar con los ojos en las capturas (sección 11.4).
 - **Sesión 8 (Unity conectado): U1-U5 HECHOS Y VERIFICADOS** (ver 11.6). La variante `CVR_Est_Prueba_Catalogo` (peinado + chompa + lentes) reproduce los 4 clips y las expresiones sin errores; 7 capturas nuevas revisadas visualmente por Claude. Archivos protegidos intactos (MD5 igual al informe) y Acto1 sin modificar (dirty=false).
 - **Siguiente:** visto bueno visual del usuario sobre las capturas `prueba_catalogo_unity_*.png` (decidir los 2 puntos estéticos de 11.6). U6 (borrar la variante de prueba) solo si el usuario lo pide.
 <!-- END:ESTADO -->
+
+
+<!-- BEGIN:SESION9 -->
+## 12. SESIÓN 9 (reanudación 2026-11-29 ~02:45) — HALLAZGOS POR INSPECCIÓN DE ARCHIVOS
+_Solo lectura. Unity MCP NO estaba disponible para Claude en esta sesión: nada de lo de Unity se verificó en vivo._
+- **Avance real NO anotado antes (sesión intermedia, 22:02-02:36):** catálogo ampliado y exportado a `export_unity\catalogo\` e importado a Unity (`.meta` creados 02:28-02:36) en `Assets/_Project/Art/Characters/Catalogo/{Cabello,Ropa,Accesorios}/`. Piezas (Blender OK según `build_result_*_v2.json`, 0 penetraciones en las 4 animaciones, holgura de expresiones >=3 mm en peinados):
+  - Peinados nuevos (6): Lateral, Ondulado_Medio, Bob, Cola_Alta, Coletas_Dobles, Largo_Liso (+ Quiff de la mini-prueba + Casquete del base).
+  - Ropa nueva (3): Hoodie, Casaca, Cardigan (+ Chompa_Casual de la mini-prueba). Hoodie NO combinar con pelo largo.
+  - Accesorios nuevos (5): Lentes_Cuadrados, Gorra, Gorro_Lana, Audifonos, Lazo (+ Lentes_Redondos). Compatibilidades en `scripts_variantes\catalogo_piezas.json`.
+  - Copia de trabajo `CrisisVR_Variantes.blend` modificada 02:35 (MD5 6cd78b96ccb5df9caf8f68a585fea272).
+- **Faltan del plan original (10.E):** falda escolar, short, chaleco, trenzas, mochila, pulsera/reloj (y chompa escolar/uniforme).
+- **Unity — NO hecho:** Est_02…Est_14 no existen; las piezas nuevas no tienen verificación de acople en Unity registrada; no hay carpetas de organización de los 14 estudiantes. Siguen solo `CVR_Est_01_Piloto` y `CVR_Est_Prueba_Catalogo` (temporal).
+- **Protegidos (MD5 verificado ahora, IGUAL a 11.2):** maestro .blend, FBX v5, `CVR_PersonajeBase.prefab`, piloto, controller, `Acto1.unity`.
+- **Blender vivo:** tiene abierto el MAESTRO con cambios en memoria sin guardar (is_dirty). NO guardar. El archivo en disco coincide con el MD5 protegido.
+- **Documentos:** `AGENTS.md` está en `files\AGENTS.md` y `GDD.txt` en `Docs\GDD.txt` (no en la raíz). El GDD no define a los 14 estudiantes de relleno (solo Miguel, Rodrigo, Lucía, Andrés, Mateo); el aula usa `Alumno_01..14` como bloques.
+
+**12.1 RESULTADO: 14 ESTUDIANTES COMPLETOS Y VERIFICADOS EN UNITY (sesión 9)**
+Decisiones del usuario: mini-prueba APROBADA (Quiff intacto); sin piezas de uniforme (son universitarios); usar el catálogo actual; variedad M/F; sin repetidos. Fuente de verdad del reparto: `scripts_variantes\roster_estudiantes_02_14.csv`.
+Respaldo previo: `RESPALDOS_CRISISVR\UNITY_antes_sesion9\` (Prefabs, Materials, Scripts/Characters, Catalogo, PersonajeBase). Capturas: `RESPALDOS_CRISISVR\capturas\estudiantes_roster_*.png`.
+Prefabs: `Assets/_Project/Prefabs/Estudiantes/CVR_Est_NN_<nombre>.prefab` (Variant de `CVR_PersonajeBase`). Materiales: `Assets/_Project/Materials/Estudiantes/Est_NN/CVR_MAT_EstNN_{Skin,Hair,Top,Bottom,Shoes[,Accent,Accessory,TopInner]}.mat` (independientes, ninguno compartido).
+| ID | Prefab | Gén. | Escala | Peinado | Prenda | Accesorios |
+|---|---|---|---|---|---|---|
+| 01 | `CVR_Est_01_Piloto` (intacto) | M | 1.00 | Casquete | camiseta | - |
+| 02 | `CVR_Est_02_Lateral_Hoodie` | M | 1.03 | Lateral | Hoodie mostaza | lentes cuadrados |
+| 03 | `CVR_Est_03_Bob_Cardigan` | F | 0.97 | Bob | Cardigan vino (interior crema) | - |
+| 04 | `CVR_Est_04_Quiff_Casaca` | M | 1.05 | Quiff | Casaca oliva | audífonos |
+| 05 | `CVR_Est_05_Cola_Chompa` | F | 1.00 | Cola alta | Chompa menta | lentes cuadrados |
+| 06 | `CVR_Est_06_Largo_Casaca` | F | 0.96 | Largo liso | Casaca negra | lentes redondos |
+| 07 | `CVR_Est_07_Ondulado_Cardigan` | M | 1.02 | Ondulado | Cardigan gris azulado (interior blanco) | gorro de lana |
+| 08 | `CVR_Est_08_Coletas_Hoodie` | F | 0.95 | Coletas dobles | Hoodie rosa | - |
+| 09 | `CVR_Est_09_Lateral_Chompa` | M | 1.04 | Lateral | Chompa azul rey | gorra |
+| 10 | `CVR_Est_10_Ondulado_Casaca` | F | 1.00 | Ondulado | Casaca ciruela | lentes redondos + lazo |
+| 11 | `CVR_Est_11_Casquete_Hoodie` | M | 1.01 | Casquete (base) | Hoodie celeste | audífonos |
+| 12 | `CVR_Est_12_Largo_Cardigan` | F | 0.98 | Largo liso | Cardigan beige (interior terracota) | lentes cuadrados |
+| 13 | `CVR_Est_13_Quiff_Camiseta` | M | 1.00 | Quiff | camiseta naranja | lentes redondos |
+| 14 | `CVR_Est_14_Bob_Camiseta` | F | 0.99 | Bob | camiseta crema | gorra |
+Totales: 7 M / 7 F. Combinaciones peinado+prenda+accesorios todas distintas; pieles, cabellos, prendas, pantalones y zapatos con paletas distintas.
+**Verificación (Unity 6000.3.9f1, MCP conectado):** 14/14 Variant de `CVR_PersonajeBase`; mismo controller y avatar; 25 huesos por pieza sin nulos, bindposes diff 0.000000; slots de material resueltos; `CVRFaceExpressions.Initialize=True` en los 14; 4 clips muestreados sin NaN, pies en y=0.00 en todos (alturas de pie 1.55-1.80 m según escala; sentado 1.20-1.41 m); firmas visuales únicas; consola 0 errores (2 avisos ajenos); `Acto1` dirty=false. Revisión visual por Claude de los 14 en dos filas (capturas `estudiantes_roster_*`).
+**Protegidos (MD5 verificado tras construir):** maestro .blend, FBX v5, `CVR_PersonajeBase.prefab`, piloto Est_01, controller, `Acto1.unity`, materiales de Est_01 y base: IGUALES a antes de empezar. Se cerró la escena temporal sin guardar `__CVR_TMP_Catalogo` (residuo de la sesión intermedia).
+**Observaciones estéticas (opcionales, no son errores):** Est_08 (coletas dobles) se ve algo juvenil; el Hoodie no se combina con pelo largo (respetado); peinados nuevos sin shape keys (Happy/Surprise/Fear/Worry no los mueven). Sin probar: Play Mode/VR, sentados en sillas de Acto1 (no se colocó nada en Acto1).
+**Pendiente / siguiente:** (a) visto bueno visual del usuario del reparto; (b) `CVR_Est_Prueba_Catalogo` + `Materials/Estudiantes/Est_Prueba` siguen como TEMPORALES (borrar solo si el usuario lo pide); (c) colocar a los 14 en `Alumno_01..14` de Acto1 SOLO cuando el usuario lo pida (offset de asiento 0.377 x escala de raíz).
+
+<!-- END:SESION9 -->
 
 <!-- BEGIN:ARCHIVOS -->
 ## 2. RUTAS, ARCHIVOS Y RESPALDOS
@@ -247,4 +291,36 @@ Estado encontrado al reanudar: la sesión anterior ya había creado `CVRAttachPi
 - **No repetir:** construcción de las 3 piezas, exportación de los 3 FBX, bindposes/MD5, holgura en Blender (11.2-11.3), ni la integración, clips, expresiones y capturas en Unity (11.6).
 <!-- END:SIGUIENTE -->
 
+<!-- BEGIN:SESION10 -->
+## 13. SESIÓN 10 (2026-11-29 03:44) — VERIFICACIÓN DE ACTO1 TRAS EL REEMPLAZO
+_Unity 6000.3.9f1 conectado por MCP (Editor abierto, no batchmode). Blender conectado; el maestro NO se tocó._
 
+**13.1 Estado real hallado (no estaba anotado en el informe).** `Acto1.unity` (mtime 03:02, MD5 `4df9fcda26b505a67b3e5f39366e4ba9`) ya tiene `Acto1 Alumnos/Alumnos/Alumno_01..14` con un hijo `CVR_Est_NN_*` cuyo prefab y escala coinciden con la tabla 12.1 (0.95-1.05), y el hijo `_Legacy_Antiguo` desactivado (NO borrado). Script nuevo `Assets/_Project/Scripts/Interaction/Act1StudentRigDriver.cs` (03:04): solo LEE `Act1StudentReturnMotion.IsAway` y la posición de la raíz, y reproduce AN_Idle_Sit / AN_Idle_Stand / AN_Walk. `Act1StudentReturnMotion`, `Act1ProjectReturn` y `Act1Flow` NO cambiaron (mtimes 17-19 nov). La sesión 9 terminaba con "no colocar en Acto1"; la colocación se hizo después (sesión intermedia sin informe).
+
+**13.2 Parpadeo al sentarse: REPRODUCIDO Y CORREGIDO.** Prueba en Play Mode con `Alumno_14` (StandUp -> WalkTo -> WalkTo -> Halt -> SitDown), muestreando la pose del driver cada cuadro. Antes: `Sit` (t=4.08) -> `Stand` (t=5.37) -> `Sit` (t=5.38): un `Stand` de ~0.01 s que lanzaba un CrossFade de 0.25 s y se revertía enseguida. Causa: al asentarse la velocidad cae a ~0 y `Vector3.Dot(vel, toSeat) > 0` deja de cumplirse un cuadro antes de que `IsAway` pase a falso, así que `returning` se volvía falso. Corrección (solo ese archivo): campo `seatingLatched` + `holdSit` (se mantiene Sit mientras siga junto a la silla, despacio y ya latcheado); se reinicia cuando `IsAway` es falso, por lo que levantarse sigue funcionando (verificado: Sit -> Stand a los 0.33 s). Después: `Sit` (4.08) -> `Sit|away=False` (5.37), sin `Stand` intermedio; 6 cambios de pose en vez de 7. Respaldo: `RESPALDOS_CRISISVR\UNITY_antes_fix_parpadeo\Act1StudentRigDriver.cs.bak`. **Limitación:** probado en 1 alumno (la lógica es idéntica en los 14); no probado en VR/Quest.
+
+**13.3 Flujo Act1ProjectReturn: PROBADO EN EDITOR (con matices).** `Acto1SecuenciaClasePlayTests.SecuenciaCompleta_DesdeLaLlegadaHastaLaCalificacion`: Passed (1/1, 85.6 s), ejecutado con `run_tests` PlayMode por MCP tras el fix. Recorre ACTO1_INICIO ... ACTO1_LLAMADA_PARTICIPANTE, ACTO1_PARTICIPANTE_EN_ESCRITORIO, ACTO1_MIGUEL_SENTADO, ACTO1_COMPLETADO y ACTO2_INICIO. **Matices:** (a) no hay XML en `docs/evidence/` (AGENTS §4 lo pide para PROBADO EN EDITOR formal); (b) el log de eventos no registra las llamadas por alumno, así que el test no demuestra por sí solo que cada alumno se levanta y se sienta; eso se vio solo con la prueba del 13.2; (c) el test escribe reportes en `%LocalAppData%Low\DefaultCompany\CrisisVR` (normal).
+
+**13.4 MD5 de protegidos (tras todo el trabajo de la sesión).** `CVR_PersonajeBase.prefab` 38643ca1... IGUAL; `CVR_Est_01_Piloto.prefab` d69fcce3... IGUAL; controller 089f8e80... IGUAL; FBX v5 1952e91b... IGUAL; maestro `.blend` e135eac7... IGUAL (en disco); `CrisisVR_Variantes.blend` 6cd78b96... IGUAL. `Acto1.unity`: 4df9fcda26b505a67b3e5f39366e4ba9 (mtime 03:02, ya NO coincide con 8328cbf7... de 11.2, **cambio esperado por el reemplazo, no por esta sesión**; esta sesión no lo modificó y quedó dirty=false). **Nueva línea base de Acto1 = 4df9fcda...** Est_02..14 prefabs: mtimes 02:46-02:47, sin cambios hoy. Scripts: `Act1ProjectReturn.cs`, `Act1StudentReturnMotion.cs`, `Act1Flow.cs` sin cambios; `Act1StudentRigDriver.cs` editado (MD5 7b2f4fca982258536fcc61225390d433).
+
+**13.5 Consola/compilación.** Recompilación OK, 0 errores. Avisos ajenos: CS0618 en `Act1LaptopLidHint.cs(62)` y CS0414 `Act1ProjectReturn.walkSpeed` (preexistentes). El MCP cambió del puerto 6400 al 6401 tras la recarga (informativo). **Sin hacer:** `git status` (no hay shell), revisión de `docs/PROGRESS.md`, tests EditMode/rendimiento, XML en `docs/evidence/`.
+
+**13.6 Blender.** El maestro sigue abierto con cambios en memoria (is_dirty): NO guardar. Modelado nuevo solo en `CrisisVR_Variantes.blend`.
+<!-- END:SESION10 -->
+
+<!-- BEGIN:PLAN14 -->
+## 14. PLAN PROPUESTO (pendiente de aprobación): Miguel, Rodrigo y 3 personas del pasillo
+**Decisiones del usuario:** los 14 estudiantes reemplazan a los antiguos; Miguel = adulto masculino nuevo; Rodrigo = universitario masculino nuevo; 3 del pasillo = secundarios distintos entre sí; Lucía, Andrés y Mateo conservan avatares 2D. NO tocar los 14, Est_01, el personaje base ni la lógica de los actos.  
+**Estado actual en Unity:** `Acto1 Interaccion/Miguel` (cápsula+esfera `Cuerpo`/`Cabeza`, h 1.89; componentes Act1ProfessorMotion, Act1MiguelReturnToDesk, Act1MiguelDeskRoutine, Act1ProjectReturn); `Acto2 Escenario/Rodrigo (placeholder visual)` (inactivo, Act1ProfessorMotion, h 1.89); `Acto1 Recorrido/Personas Pasillo/Persona_01..03` (Act1HallwayWalker, hijo `Visual`, h 1.64, rutas en `Rutas Personas Pasillo`).  
+**Fases:** F0 inspección en solo lectura (leer Act1ProfessorMotion, Act1MiguelDeskRoutine, Act1HallwayWalker y cómo animan/nombran sus hijos; medir tris y materiales del cuerpo base; decidir A/B abajo). F1 Blender en `CrisisVR_Variantes.blend` (respaldo + MD5 antes/después; mismo rig `CVR_Rig` de 25 huesos, nombres y vertex groups; sin huesos nuevos). F2 export FBX nuevos sin reemplazar nada (misma escala de export v5). F3 Unity: prefabs nuevos `CVR_Miguel`, `CVR_Rodrigo`, `CVR_Pasillo_01..03`, controller nuevo si hay clips nuevos (el actual no se modifica). F4 integración con el patrón de `Act1StudentRigDriver`: modelo como HIJO nuevo, placeholder desactivado (no borrado), raíz/componentes/referencias intactos, un driver nuevo que LEE el estado existente; respaldo de la escena antes de guardar. F5 verificación: Play Mode, `Acto1SecuenciaClasePlayTests` y los PlayTests de Acto 2/3, `CrisisVRRendimientoEditModeTests`, capturas, MD5, y evidencia en `docs/evidence/`; PROBADO EN QUEST solo lo marca la desarrolladora. **Orden:** Miguel -> Rodrigo -> pasillo.
+**Decisión pendiente (bloqueante de F1):** (A) mismo cuerpo/rostro base con proporciones adultas por deformación controlada (hombros, torso, cuello, manos) + piezas nuevas; conserva las 27 shape keys y `CVRFaceExpressions`. (B) cabeza/rostro nuevos con otra topología: más libertad, pero hay que rehacer expresiones y visemas. Recomendación: A para Miguel y Rodrigo; el pasillo sale del catálogo + cuerpo base con escala/ropa distinta y bajo coste.
+<!-- END:PLAN14 -->
+
+<!-- BEGIN:SESION11 -->
+## 15. SESIÓN 11 (2026-11-29) — BLENDER COMPLETO: Miguel, Rodrigo y 3 del pasillo (Unity pendiente)
+_Unity MCP NO disponible en esta sesión: nada de Unity se tocó ni se probó (sin Play Mode). Trabajo solo en `CrisisVR_Variantes.blend` (respaldo: `RESPALDOS_CRISISVR\VARIANTES_antes_rodrigo\`). Maestro, base y los 14 sin tocar._
+- **Miguel:** modelado completo (ya estaba). `export_unity\adultos\CrisisVR_Miguel.fbx` (25 huesos, 4 clips, 27 shape keys cara + 4 casquete). Nota: lleva `CABELLO_Casquete` + `CABELLO_Lateral`; en Unity activar solo el peinado deseado (en el catálogo cada peinado es completo).
+- **Rodrigo:** `export_unity\adultos\CrisisVR_Rodrigo.fbx` — universitario, ~1.78 m (Warp: Lf 1.14, Lt 1.08, más delgado que Miguel), Quiff + Hoodie + lentes redondos; sin Casquete (el Quiff lo reemplaza); 25 huesos, 4 clips, 27 shape keys de cara; 12 184 tris. 0 penetraciones de peinado/lentes en las 4 animaciones.
+- **Pasillo (3):** `export_unity\pasillo\CrisisVR_Pasillo_01..03.fbx`, mismo rig de 25 huesos, 4 clips, cara con 27 shape keys. 01 = Coletas dobles + Chompa casual (~1.60 m); 02 = Ondulado medio + Casaca + audífonos (~1.69 m); 03 = Cola alta + Cardigan + lentes cuadrados (~1.68 m). 11–12 k tris. 0 penetraciones en pelo/accesorios; la ropa da el mismo valor de la métrica que las piezas ya aprobadas del catálogo.
+- **Pendiente (Unity):** copiar/importar los FBX con los mismos ajustes que Miguel, prefabs `CVR_Rodrigo` / `CVR_Pasillo_01..03`, controllers, materiales por personaje, integración (Miguel, Rodrigo placeholder, `Personas Pasillo/Persona_01..03`), Play Mode y tests. **Nada de esto está hecho ni probado.**
+<!-- END:SESION11 -->
