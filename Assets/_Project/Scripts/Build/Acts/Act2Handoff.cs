@@ -67,12 +67,17 @@ namespace CrisisVR
         [SerializeField, Min(0f)] float noticeDelay = .9f;
         [SerializeField, Min(5f)] float seatWaitMax = 60f;
         [SerializeField, Min(.2f)] float seatReturnRadius = .6f;
+        [Tooltip("Z (mundo) del pasillo libre delante de la primera fila de carpetas (igual que Act1ProjectReturn).  Rodrigo sube por el pasillo hasta aquí.")]
+        [SerializeField] float frontLineZ = 1.35f;
+        [Tooltip("Distancia (m) entre el borde lejano del pupitre del participante y los pies de Rodrigo cuando se detiene a hablar.")]
+        [SerializeField, Min(.2f)] float talkStandoff = .4f;
 
         Stage stage;
         bool prepared, playing;
         Transform stageRoot;
         Act1ProfessorMotion miguelMotion;
         Act1StudentReturnMotion rodrigoMotion;
+        Vector3[] rodrigoRoute;
         GameObject folderTag, tabletTag;
         TMP_Text noticeText;
         AudioSource noticeSource, deskSource;
@@ -334,10 +339,44 @@ namespace CrisisVR
 
             Vector3 forward = seatSpawn != null ? Vector3.ProjectOnPlane(seatSpawn.forward, Vector3.up) : Vector3.forward;
             if (forward.sqrMagnitude < .0001f) forward = Vector3.forward;
-            Vector3 talkPoint = seatSpawn != null ? seatSpawn.position + forward.normalized * 1.25f : participantDesk.position + forward.normalized * .5f;
+            forward.Normalize();
+            Vector3 talkPoint = TalkPoint(forward);
             talkPoint.y = rodrigoMotion.SeatPosition.y;
-            yield return StartCoroutine(rodrigoMotion.WalkTo(talkPoint));
+
+            // Sale por el pasillo entre carpetas y sube hasta el frente del aula (misma ruta que Act1ProjectReturn): en línea
+            // recta atravesaba su propio pupitre y el del participante.
+            rodrigoRoute = rodrigoMotion.BuildAisleRoute(talkPoint, frontLineZ);
+            for (int i = 0; i < rodrigoRoute.Length; i++) yield return StartCoroutine(rodrigoMotion.WalkTo(rodrigoRoute[i]));
             yield return StartCoroutine(rodrigoMotion.Halt());
+            // Se detiene mirando al participante (antes quedaba orientado hacia donde caminaba).
+            yield return StartCoroutine(rodrigoMotion.FaceToward(ParticipantLookPoint()));
+        }
+
+        // Al otro lado del pupitre del participante, a talkStandoff de su borde lejano (antes quedaba pegado al mueble).
+        Vector3 TalkPoint(Vector3 forward)
+        {
+            if (seatSpawn == null) return participantDesk.position + forward * (.5f + talkStandoff);
+            float distance = 1.25f;
+            bool has = false;
+            Bounds b = default;
+            foreach (var r in participantDesk.GetComponentsInChildren<Renderer>())
+            {
+                if (!has) { b = r.bounds; has = true; } else b.Encapsulate(r.bounds);
+            }
+            if (has)
+            {
+                float far = Vector3.Dot(b.center - seatSpawn.position, forward)
+                    + Mathf.Abs(b.extents.x * forward.x) + Mathf.Abs(b.extents.z * forward.z);
+                distance = Mathf.Max(distance, far + talkStandoff);
+            }
+            return seatSpawn.position + forward * distance;
+        }
+
+        Vector3 ParticipantLookPoint()
+        {
+            var cam = Camera.main;
+            if (cam != null) return cam.transform.position;
+            return seatSpawn != null ? seatSpawn.position : participantDesk.position;
         }
 
         void Carry(Transform item, Vector3 localPosition, GameObject tag)
@@ -366,6 +405,9 @@ namespace CrisisVR
 
         IEnumerator RodrigoReturnsToSeat()
         {
+            // Regresa por el mismo camino de ida (pasillo), no en línea recta a través de los pupitres.
+            if (rodrigoRoute != null)
+                for (int i = rodrigoRoute.Length - 2; i >= 0; i--) yield return StartCoroutine(rodrigoMotion.WalkTo(rodrigoRoute[i]));
             yield return StartCoroutine(rodrigoMotion.WalkTo(rodrigoMotion.StandPosition));
             yield return StartCoroutine(rodrigoMotion.Halt());
             yield return StartCoroutine(rodrigoMotion.SitDown(1.1f));

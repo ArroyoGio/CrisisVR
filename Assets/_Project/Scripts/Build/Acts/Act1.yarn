@@ -1,30 +1,30 @@
 // PROPUESTA – VALIDAR CON CLIENTA: V-02, V-03, V-04, V-05.
 title: Act1_Intro
 ---
-Indicaciones: Hoy es la entrega de tu proyecto final del curso.
-Miguel: Buenos días. Hoy recibimos las entregas del proyecto del curso.
-Miguel: Cuando estés listo, envía tu proyecto desde la laptop.
-Indicaciones: Selecciona ENTREGAR en la laptop.
+Indicaciones: Hoy es la entrega de tu proyecto final del curso. #line:0416ace 
+Miguel: Buenos días. Hoy recibimos las entregas del proyecto del curso. #line:060d3e3 
+Miguel: Cuando estés listo, envía tu proyecto desde la laptop. #line:08fbc27 
+Indicaciones: Selecciona ENTREGAR en la laptop. #line:06a4331 
 ===
 
 title: Act1_Retro
 ---
-Laptop: Entrega enviada.
-Miguel: Gracias. Acabo de revisar tu proyecto.
-Miguel: La calificación es 08 sobre 20.
-Miguel: Tu entrega no cumple varios criterios de la rúbrica: falta justificar las decisiones de diseño y no se incluyen pruebas de funcionamiento.
-Miguel: Con este resultado no puedo aprobar el proyecto tal como está.
-Miguel: Puedes corregirlo desde tu laptop. Estaré aquí unos minutos.
+Laptop: Entrega enviada. #line:02b7911 
+Miguel: Gracias. Acabo de revisar tu proyecto. #line:059b10d 
+Miguel: La calificación es 08 sobre 20. #line:0810145 
+Miguel: Tu entrega no cumple varios criterios de la rúbrica: falta justificar las decisiones de diseño y no se incluyen pruebas de funcionamiento. #line:034af18 
+Miguel: Con este resultado no puedo aprobar el proyecto tal como está. #line:0f362dc 
+Miguel: Puedes corregirlo desde tu laptop. Estaré aquí unos minutos. #line:0fda8d4 
 ===
 
 title: Act1_Reaccion_Corregir
 ---
-Laptop: Corrección en curso...
-Miguel: Bien. Revisaré tu corrección cuando la envíes.
+Laptop: Corrección en curso... #line:0fa6424 
+Miguel: Bien. Revisaré tu corrección cuando la envíes. #line:09bcaea 
 ===
 
 title: Act1_Reaccion_NoActuo
 ---
-Miguel: Entiendo. Si más adelante quieres comentarlo, puedes escribirme.
+Miguel: Entiendo. Si más adelante quieres comentarlo, puedes escribirme. #line:01abc47 
 ===
 

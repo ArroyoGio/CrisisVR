@@ -1,56 +1,56 @@
-// PROPUESTA – VALIDAR CON CLIENTA: texto de Miguel en Acto1.unity.
+﻿// PROPUESTA – VALIDAR CON CLIENTA: texto de Miguel en Acto1.unity.
 // A diferencia de Act1_Retro (Act1.unity), no sugiere corregir: el estudiante lo descubre en la laptop.
 title: Acto1_Retro
 ---
-Miguel: Gracias por esperar. Ya revisé tu proyecto.
-Miguel: La calificación es 08 sobre 20.
-Miguel: Tu entrega no cumple varios criterios de la rúbrica: falta justificar las decisiones de diseño y no se incluyen pruebas de funcionamiento.
-Miguel: Con este resultado no puedo aprobar el proyecto tal como está.
-Miguel: Puedes volver a tu lugar.
+Miguel: Gracias por esperar. Ya revisé tu proyecto. #line:034bb89 
+Miguel: La calificación es 08 sobre 20. #line:0453c58 
+Miguel: Tu entrega no cumple varios criterios de la rúbrica: falta justificar las decisiones de diseño y no se incluyen pruebas de funcionamiento. #line:04320e2 
+Miguel: Con este resultado no puedo aprobar el proyecto tal como está. #line:0c6282d 
+Miguel: Puedes volver a tu lugar. #line:091d44d 
 ===
 
 // Saludo de Miguel al iniciar la clase, ya delante del aula (secuencia narrativa actualizada del Acto 1).
 title: Acto1_Intro
 ---
-Miguel: Buenos días, chicos. Hoy vamos a revisar los avances de sus proyectos finales.
-Miguel: Quiero que cada uno envíe su proyecto desde su laptop. Voy a revisar sus entregas y conversar con ustedes sobre los resultados.
-Miguel: Los iré llamando por orden de lista. Permanezcan sentados hasta que los llame.
-Indicaciones: Abre tu laptop y envía tu proyecto.
+Miguel: Buenos días, chicos. Hoy vamos a revisar los avances de sus proyectos finales. #line:0757608 
+Miguel: Quiero que cada uno envíe su proyecto desde su laptop. Voy a revisar sus entregas y conversar con ustedes sobre los resultados. #line:01aae10 
+Miguel: Los iré llamando por orden de lista. Permanezcan sentados hasta que los llame. #line:06660ad 
+Indicaciones: Abre tu laptop y envía tu proyecto. #line:03ff52a 
 ===
 
 // Miguel llama desde su escritorio, por orden de lista, al estudiante de la tercera carpeta de la primera fila (el participante).
 title: Acto1_Llamada_Participante
 ---
-Miguel: Tercera carpeta de la primera fila. Es tu turno.
-Miguel: Ya recibí tu entrega. Acércate a mi escritorio para revisar tu calificación.
+Miguel: Tercera carpeta de la primera fila. Es tu turno. #line:0bdae45 
+Miguel: Ya recibí tu entrega. Acércate a mi escritorio para revisar tu calificación. #line:070a2c4 
 ===
 
 // PROPUESTA – VALIDAR CON CLIENTA: transición Acto 1 → Acto 2 dentro del aula (Act2Handoff). Guion indicado el 17/11/2026.
 // Miguel se despide sentado en su escritorio; luego recoge sus documentos y sale por la puerta del aula.
 title: Acto1_Despedida
 ---
-Miguel: Bien, chicos. Ya terminé de revisar los proyectos. Recuerden tener en cuenta las observaciones para sus próximos trabajos.
-Miguel: Voy a tener que retirarme porque tengo una reunión académica. Nos vemos más tarde.
+Miguel: Bien, chicos. Ya terminé de revisar los proyectos. Recuerden tener en cuenta las observaciones para sus próximos trabajos. #line:0076e3d 
+Miguel: Voy a tener que retirarme porque tengo una reunión académica. Nos vemos más tarde. #line:0f7ea33 
 ===
 
 // Suena la notificación institucional cuando Miguel ya salió; el aviso aparece en el aula.
 title: Acto1_Aviso_Institucional
 ---
-Aviso institucional: Debido a una reorganización académica, la práctica programada para hoy cambia de modalidad presencial a virtual. Se han reorganizado los grupos de trabajo.
+Aviso institucional: Debido a una reorganización académica, la práctica programada para hoy cambia de modalidad presencial a virtual. Se han reorganizado los grupos de trabajo. #line:00c2aa9 
 ===
 
 // Rodrigo ya estaba sentado entre los compañeros. Los materiales aparecen en el pupitre del participante.
 // La indicación de selección la muestra Act2Flow.OpenChoice() al terminar este nodo.
 title: Acto1_Rodrigo_Llegada
 ---
-Rodrigo: Hola. Soy Rodrigo, del mismo salón. Estamos en el mismo grupo para la práctica.
-Rodrigo: Acabo de ver el aviso del campus. Parece que tendremos que cambiar la forma de trabajar. ¿Cómo crees que podemos organizarnos?
+Rodrigo: Hola. Soy Rodrigo, del mismo salón. Estamos en el mismo grupo para la práctica. #line:0e15279 
+Rodrigo: Acabo de ver el aviso del campus. Parece que tendremos que cambiar la forma de trabajar. ¿Cómo crees que podemos organizarnos? #line:0b972d7 
 ===
 
 // PROPUESTA – VALIDAR CON CLIENTA: despedida de Rodrigo tras su reacción a la decisión del Acto 2 (transición Acto 2 → Acto 3).
 // Rodrigo da por terminada la conversación y vuelve a su asiento; después llega la invitación a la laptop.
 title: Acto2_Rodrigo_Despedida
 ---
-Rodrigo: Bueno, ya no te quito más tiempo. Voy a volver a mi sitio.
-Rodrigo: Nos vemos luego.
+Rodrigo: Bueno, ya no te quito más tiempo. Voy a volver a mi sitio. #line:06b5768 
+Rodrigo: Nos vemos luego. #line:0ed9bc3 
 ===

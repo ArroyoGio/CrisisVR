@@ -12,6 +12,8 @@ namespace CrisisVR
         float motionPhase;
         bool speaking;
         bool atRest;
+        CVRSpeechMouth mouth;
+        bool mouthResolved;
 
         void Awake()
         {
@@ -19,9 +21,27 @@ namespace CrisisVR
             if (torso == null) torso = transform.Find("Cuerpo");
             if (head != null) headRest = head.localRotation;
             if (torso != null) torsoRest = torso.localRotation;
+            ResolveMouth();
         }
 
-        public void SetSpeaking(bool value) => speaking = value;
+        // Boca: delega en CVRSpeechMouth (Shape Keys Viseme_*). Si el personaje tiene cara CVR* y aún no trae el
+        // componente, se añade aquí, de modo que Miguel y Rodrigo (cualquier escena/prefab) hablen sin tocar la escena.
+        void ResolveMouth()
+        {
+            if (mouthResolved) return;
+            mouthResolved = true;
+            mouth = GetComponentInChildren<CVRSpeechMouth>(true);
+            if (mouth != null) return;
+            var face = GetComponentInChildren<CVRFaceExpressions>(true);
+            if (face != null) mouth = face.gameObject.AddComponent<CVRSpeechMouth>();
+        }
+
+        public void SetSpeaking(bool value)
+        {
+            speaking = value;
+            ResolveMouth();
+            if (mouth != null) mouth.SetSpeaking(value);
+        }
 
         void Update()
         {

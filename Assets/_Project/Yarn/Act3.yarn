@@ -1,60 +1,60 @@
 // PROPUESTA – VALIDAR CON CLIENTA: V-09, V-10, V-11, V-12.
 title: Act3_Intro
 ---
-Indicaciones: Estás en una reunión virtual con tu equipo para terminar el trabajo final.
-Indicaciones: Escucha la conversación.
+Indicaciones: Estás en una reunión virtual con tu equipo para terminar el trabajo final. #line:0d0aeed 
+Indicaciones: Escucha la conversación. #line:09c4ec1 
 ===
 
 title: Act3_Conflicto
 ---
-Lucía: Buenas. Ya estamos todos. Nos quedan tres días para entregar el trabajo final.
-Lucía: Falta la parte de resultados y la presentación. Propongo que Andrés termine el análisis y yo armo la presentación.
-Andrés: No estoy de acuerdo. El análisis ya lo avancé casi todo yo. Me toca la presentación.
-Lucía: Yo también he aportado en el informe. Y todavía falta la parte de Mateo.
-Mateo: Sobre mi parte... todavía no la tengo lista.
-Andrés: Siempre pasa lo mismo. Así no vamos a terminar a tiempo.
-Lucía: Necesito que decidamos cómo seguimos.
-Lucía: Y tú, ¿qué propones?
+Lucía: Buenas. Ya estamos todos. Nos quedan tres días para entregar el trabajo final. #line:02a025c 
+Lucía: Falta la parte de resultados y la presentación. Propongo que Andrés termine el análisis y yo armo la presentación. #line:09ce39c 
+Andrés: No estoy de acuerdo. El análisis ya lo avancé casi todo yo. Me toca la presentación. #line:068a909 
+Lucía: Yo también he aportado en el informe. Y todavía falta la parte de Mateo. #line:005724b 
+Mateo: Sobre mi parte... todavía no la tengo lista. #line:0ce2040 
+Andrés: Siempre pasa lo mismo. Así no vamos a terminar a tiempo. #line:0db5ec1 
+Lucía: Necesito que decidamos cómo seguimos. #line:07f315f 
+Lucía: Y tú, ¿qué propones? #line:077cc91 
 ===
 
 title: Act3_Reaccion_A
 ---
-Tú: Propongo que cada uno diga qué parte puede entregar y para cuándo, y armamos un plan juntos.
-Lucía: Me parece bien, ordenemos eso.
-Andrés: De acuerdo. Yo termino el análisis para el jueves.
-Mateo: Yo puedo entregar mi parte el viernes.
-Lucía: Perfecto, lo anoto.
+Tú: Propongo que cada uno diga qué parte puede entregar y para cuándo, y armamos un plan juntos. #line:0747963 
+Lucía: Me parece bien, ordenemos eso. #line:08f8221 
+Andrés: De acuerdo. Yo termino el análisis para el jueves. #line:0594a6d 
+Mateo: Yo puedo entregar mi parte el viernes. #line:091eae6 
+Lucía: Perfecto, lo anoto. #line:0aff192 
 ===
 
 title: Act3_Reaccion_B
 ---
-Tú: Lucía, yo puedo ayudarte con la presentación para avanzar más rápido.
-Lucía: Gracias, eso me ayuda.
-Andrés: Entonces yo cierro el análisis.
-Mateo: Yo terminaré mi parte también.
-Lucía: Bien, avancemos así.
+Tú: Lucía, yo puedo ayudarte con la presentación para avanzar más rápido. #line:01ece44 
+Lucía: Gracias, eso me ayuda. #line:0182af5 
+Andrés: Entonces yo cierro el análisis. #line:08ec0cd 
+Mateo: Yo terminaré mi parte también. #line:04fbeee 
+Lucía: Bien, avancemos así. #line:0b65581 
 ===
 
 title: Act3_Reaccion_C
 ---
-Tú: Mateo no ha avanzado nada; sigamos sin él y repartamos su parte entre nosotros.
-Mateo: Entiendo.
-Lucía: Está bien, repartamos su parte entre los tres.
-Andrés: Bien, avancemos.
+Tú: Mateo no ha avanzado nada; sigamos sin él y repartamos su parte entre nosotros. #line:082d20c 
+Mateo: Entiendo. #line:0eb6fb6 
+Lucía: Está bien, repartamos su parte entre los tres. #line:052c856 
+Andrés: Bien, avancemos. #line:0ed749b 
 ===
 
 title: Act3_Reaccion_D
 ---
-Tú: Prefiero esperar a ver qué deciden ustedes.
-Lucía: Bien. Entonces decido yo: Andrés termina el análisis y yo armo la presentación.
-Andrés: Está bien.
-Lucía: Mateo, ¿puedes enviar tu parte cuando la tengas?
-Mateo: Sí, la enviaré.
+Tú: Prefiero esperar a ver qué deciden ustedes. #line:0c707ff 
+Lucía: Bien. Entonces decido yo: Andrés termina el análisis y yo armo la presentación. #line:08721fb 
+Andrés: Está bien. #line:0510adb 
+Lucía: Mateo, ¿puedes enviar tu parte cuando la tengas? #line:0d46e86 
+Mateo: Sí, la enviaré. #line:0fed085 
 ===
 
 title: Act3_Cierre
 ---
-Lucía: Gracias por conectarse. Seguimos por el chat del grupo.
-Andrés: De acuerdo, entonces avanzamos con lo que hemos coordinado.
-Mateo: Está bien, me pongo a trabajar en mi parte.
+Lucía: Gracias por conectarse. Seguimos por el chat del grupo. #line:08c982e 
+Andrés: De acuerdo, entonces avanzamos con lo que hemos coordinado. #line:02d1b71 
+Mateo: Está bien, me pongo a trabajar en mi parte. #line:09038a7 
 ===

@@ -64,6 +64,8 @@ namespace CrisisVR
         float sheetBlend;
         bool active;
         bool speaking;
+        CVRSpeechMouth mouth;
+        bool mouthResolved;
 
         // Estado de la pose (grados salvo stand/reach/snapW, que van de 0 a 1).
         float stand, lean, nod, headYaw, swing, reach, walkAmt, walkPhase, snapW;
@@ -75,7 +77,24 @@ namespace CrisisVR
         public Vector3 StandPosition => seatPos + seatRot * Vector3.forward * standForward;
         public bool IsAway { get; private set; }
 
-        public void SetSpeaking(bool value) => speaking = value;
+        public void SetSpeaking(bool value)
+        {
+            speaking = value;
+            ResolveMouth();
+            if (mouth != null) mouth.SetSpeaking(value);
+        }
+
+        // Boca: delega en CVRSpeechMouth (Shape Keys Viseme_* de ROSTRO_Cara). Si el alumno ya tiene su modelo CVR_Est_NN
+        // y no trae el componente, se añade aquí. Sin modelo con cara (figura de piezas) no hace nada.
+        void ResolveMouth()
+        {
+            if (mouthResolved) return;
+            mouthResolved = true;
+            mouth = GetComponentInChildren<CVRSpeechMouth>(true);
+            if (mouth != null) return;
+            var face = GetComponentInChildren<CVRFaceExpressions>(true);
+            if (face != null) mouth = face.gameObject.AddComponent<CVRSpeechMouth>();
+        }
 
         float ArmAngleL => -swing * .75f * stand;
         float ArmAngleR => (swing * .75f + reach * ReachAngle) * stand;
@@ -268,6 +287,40 @@ namespace CrisisVR
             }
             transform.SetPositionAndRotation(seatPos, seatRot);
             EndControl();
+        }
+
+        /// <summary>Gira en su sitio (solo en planta) hasta mirar al punto indicado.</summary>
+        public IEnumerator FaceToward(Vector3 worldPoint, float degreesPerSecond = 260f)
+        {
+            for (float t = 0f; t < 1.5f; t += Time.deltaTime)
+            {
+                Vector3 look = worldPoint - transform.position;
+                look.y = 0f;
+                if (look.sqrMagnitude < .0001f) yield break;
+                Quaternion goal = Quaternion.LookRotation(look.normalized, Vector3.up);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, goal, degreesPerSecond * Time.deltaTime);
+                if (Quaternion.Angle(transform.rotation, goal) < 1.5f) yield break;
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// Ruta de ida (misma regla que Act1ProjectReturn): sale de su carpeta por el pasillo más cercano al destino, sube por él
+        /// hasta la línea frontal y se acerca. Evita atravesar los pupitres, que una línea recta sí cruzaba.
+        /// </summary>
+        public Vector3[] BuildAisleRoute(Vector3 destination, float frontLineZ)
+        {
+            Vector3 stand = StandPosition;
+            float left = stand.x - 1f, right = stand.x + 1f;
+            float aisle = Mathf.Abs(left - destination.x) < Mathf.Abs(right - destination.x) ? left : right;
+            float front = Mathf.Min(frontLineZ, destination.z);
+            float y = seatPos.y;
+            return new[]
+            {
+                new Vector3(aisle, y, stand.z),
+                new Vector3(aisle, y, front),
+                new Vector3(destination.x, y, destination.z),
+            };
         }
 
         // ---- Control de la pose ----------------------------------------------------------------------------------

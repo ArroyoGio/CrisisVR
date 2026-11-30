@@ -2,78 +2,78 @@
 // Contenido estático T-23. Nodos sin comandos; integración Yarn Spinner pendiente de T-07/T-08.
 title: Tutorial_Orientation
 ---
-Conoce el espacio
-Mueve el joystick del mando con el que prefieras desplazarte.
-El mando de movimiento se elige aquí. Si no ocurre nada, avisa a quien te acompaña. No necesitas caminar físicamente.
+Conoce el espacio #line:0231610 
+Mueve el joystick del mando con el que prefieras desplazarte. #line:00aeebf 
+El mando de movimiento se elige aquí. Si no ocurre nada, avisa a quien te acompaña. No necesitas caminar físicamente. #line:0be084e 
 ===
 title: Tutorial_Movement
 ---
-Desplázate y detente
-Inclina el joystick para moverte. Suéltalo para detenerte.
-El joystick mueve tu posición virtual. Mira la referencia del suelo mientras practicas; no tienes que llegar a un punto exacto.
+Desplázate y detente #line:0f7ca99 
+Inclina el joystick para moverte. Suéltalo para detenerte. #line:0f25b9f 
+El joystick mueve tu posición virtual. Mira la referencia del suelo mientras practicas; no tienes que llegar a un punto exacto. #line:0e53f36 
 ===
 title: Tutorial_Turn
 ---
-Cambia de orientación
-Inclina el joystick del otro mando hacia un lado para girar.
-Girar cambia hacia dónde estás orientado. Desplazarte cambia tu posición. El giro conserva la configuración del paquete.
+Cambia de orientación #line:049866b 
+Inclina el joystick del otro mando hacia un lado para girar. #line:03c8dc1 
+Girar cambia hacia dónde estás orientado. Desplazarte cambia tu posición. El giro conserva la configuración del paquete. #line:0d5db9d 
 ===
 title: Tutorial_Interface
 ---
-Apunta y selecciona
-Apunta a Practicar selección y presiona el gatillo resaltado.
-El borde cambia al apuntar. Para activar el botón necesitas presionar el gatillo; mirar el botón no lo activa.
+Apunta y selecciona #line:0e1870e 
+Apunta a Practicar selección y presiona el gatillo resaltado. #line:0b46770 
+El borde cambia al apuntar. Para activar el botón necesitas presionar el gatillo; mirar el botón no lo activa. #line:0f9b1b9 
 ===
 title: Tutorial_Object
 ---
-Selecciona y levanta un objeto
-Apunta al cubo y mantén presionado el gatillo para agarrarlo y levantarlo. Suelta el gatillo para soltarlo.
-El gatillo agarra el cubo mientras lo mantienes presionado. Al soltarlo, vuelve a la mesa.
+Selecciona y levanta un objeto #line:0dc8e3b 
+Apunta al cubo y mantén presionado el gatillo para agarrarlo y levantarlo. Suelta el gatillo para soltarlo. #line:0f29930 
+El gatillo agarra el cubo mientras lo mantienes presionado. Al soltarlo, vuelve a la mesa. #line:04ab120 
 ===
 title: Tutorial_Options
 ---
-Elige y levanta un cubo
-Elige cualquiera de los dos cubos. Mantén el gatillo para levantarlo y suéltalo para dejarlo en la mesa.
-Puedes elegir cualquiera. Mantén presionado el gatillo para agarrar y levantar; al soltarlo, el cubo vuelve a la mesa.
+Elige y levanta un cubo #line:0e440bc 
+Elige cualquiera de los dos cubos. Mantén el gatillo para levantarlo y suéltalo para dejarlo en la mesa. #line:0edf6c2 
+Puedes elegir cualquiera. Mantén presionado el gatillo para agarrar y levantar; al soltarlo, el cubo vuelve a la mesa. #line:0fafdc4 
 ===
 title: Tutorial_Grab
 ---
-Agarra y suelta
-Acerca el mando, mantén el botón lateral y levanta. Suéltalo para soltar.
-El botón lateral sirve para agarrar. El gatillo sirve para seleccionar. Al soltar, el objeto vuelve a la mesa para repetir.
+Agarra y suelta #line:0ad6d6b 
+Acerca el mando, mantén el botón lateral y levanta. Suéltalo para soltar. #line:07ad6d1 
+El botón lateral sirve para agarrar. El gatillo sirve para seleccionar. Al soltar, el objeto vuelve a la mesa para repetir. #line:0a0d5b4 
 ===
 title: Tutorial_Wait
 ---
-Una espera breve
-Espera un momento. La práctica continuará sola.
-Esta espera es parte del diseño de la práctica. No se registra cuánto tardas en responder.
+Una espera breve #line:0e17b73 
+Espera un momento. La práctica continuará sola. #line:01d7d97 
+Esta espera es parte del diseño de la práctica. No se registra cuánto tardas en responder. #line:031144d 
 ===
 title: Tutorial_PauseInfo
 ---
-Pausa y acompañamiento
-Presiona el botón Menú del mando izquierdo para abrir la pausa. Luego elige CONTINUAR para volver.
-La pausa detiene todo. Úsala cuando necesites descansar y avisa a quien te acompaña. Desde ese menú también puedes terminar la sesión.
+Pausa y acompañamiento #line:0912ab5 
+Presiona el botón Menú del mando izquierdo para abrir la pausa. Luego elige CONTINUAR para volver. #line:04c92c4 
+La pausa detiene todo. Úsala cuando necesites descansar y avisa a quien te acompaña. Desde ese menú también puedes terminar la sesión. #line:077d540 
 ===
 title: Tutorial_Integration
 ---
-Practica a tu ritmo
-Muévete, detente y selecciona un objeto con el gatillo.
-Las acciones son las mismas que acabas de practicar. Nada de esta práctica se guarda en el reporte.
+Practica a tu ritmo #line:0d3681d 
+Muévete, detente y selecciona un objeto con el gatillo. #line:015d103 
+Las acciones son las mismas que acabas de practicar. Nada de esta práctica se guarda en el reporte. #line:0db6867 
 ===
 title: Tutorial_Finished
 ---
-Fin de la práctica
-Puedes repetir el tutorial o continuar al Acto 1.
-Consulta con quien te acompaña antes de continuar. Puedes repetir el tutorial las veces que quieras.
+Fin de la práctica #line:091c012 
+Puedes repetir el tutorial o continuar al Acto 1. #line:007d284 
+Consulta con quien te acompaña antes de continuar. Puedes repetir el tutorial las veces que quieras. #line:03edb6c 
 ===
 title: Tutorial_Labels
 ---
-Ayuda
-Repetir
-Continuar
-Practicar selección
-Movimiento: izquierdo · Giro: derecho
-Movimiento: derecho · Giro: izquierdo
-Puedes continuar o seguir practicando.
-CRISIS VR / PRÁCTICA
+Ayuda #line:08a4b6b 
+Repetir #line:069821e 
+Continuar #line:0222cb1 
+Practicar selección #line:0d23059 
+Movimiento: izquierdo · Giro: derecho #line:0a9c0c5 
+Movimiento: derecho · Giro: izquierdo #line:06bf109 
+Puedes continuar o seguir practicando. #line:0ff3e44 
+CRISIS VR / PRÁCTICA #line:0eb9455 
 ===

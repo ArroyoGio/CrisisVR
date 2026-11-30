@@ -1,0 +1,240 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using UnityEditor;
+using UnityEngine;
+using Yarn.Unity;
+
+namespace CrisisVR.Editor
+{
+    /// <summary>
+    /// Flujo de voces:
+    ///  1) CrisisVR/Voces/Exportar guion (CSV): lista ID, personaje, nombre de archivo esperado y texto de cada línea.
+    ///  2) Se generan los audios fuera de Unity y se guardan como OGG en Assets/_Project/Audio/Voces con ese nombre.
+    ///  3) CrisisVR/Voces/Reconstruir VoiceLibrary: asocia cada clip a su ID y calcula la envolvente de amplitud.
+    /// El nombre de archivo debe TERMINAR en el ID de la línea (sin "line:"): Miguel_0a18b5e.ogg, 0a18b5e.ogg...
+    /// </summary>
+    public static class VoiceLibraryBuilder
+    {
+        public const string VoicesFolder = "Assets/_Project/Audio/Voces";
+        public const string LibraryPath = VoicesFolder + "/VoiceLibrary.asset";
+        public const string CsvPath = VoicesFolder + "/guion_voces.csv";
+        const string ProjectPath = "Assets/_Project/Yarn/CrisisVR.yarnproject";
+
+        // Personajes del prototipo. Para ampliar a más personajes basta añadirlos aquí.
+        public static readonly string[] PrototypeCharacters = { "Miguel", "Rodrigo" };
+
+        public struct Line { public string id, key, character, text; }
+
+        public static List<Line> ReadLines(string[] onlyCharacters)
+        {
+            var project = AssetDatabase.LoadAssetAtPath<YarnProject>(ProjectPath);
+            if (project == null || project.baseLocalization == null)
+                throw new InvalidOperationException("CrisisVR.yarnproject no se importó o tiene errores de Yarn.");
+            var result = new List<Line>();
+            foreach (var id in project.baseLocalization.GetLineIDs())
+            {
+                var raw = project.baseLocalization.GetLocalizedString(id);
+                var m = Regex.Match(raw ?? "", @"^\s*([^:\r\n]+):\s*(.*)$", RegexOptions.Singleline);
+                if (!m.Success) continue;
+                var character = m.Groups[1].Value.Trim();
+                if (onlyCharacters != null && !onlyCharacters.Contains(character, StringComparer.OrdinalIgnoreCase)) continue;
+                result.Add(new Line
+                {
+                    id = id,
+                    key = id.StartsWith("line:", StringComparison.Ordinal) ? id.Substring(5) : id,
+                    character = character,
+                    text = m.Groups[2].Value.Trim()
+                });
+            }
+            return result;
+        }
+
+        public static VoiceLibrary EnsureLibrary()
+        {
+            if (!AssetDatabase.IsValidFolder(VoicesFolder))
+                AssetDatabase.CreateFolder("Assets/_Project/Audio", "Voces");
+            var lib = AssetDatabase.LoadAssetAtPath<VoiceLibrary>(LibraryPath);
+            if (lib == null)
+            {
+                lib = ScriptableObject.CreateInstance<VoiceLibrary>();
+                AssetDatabase.CreateAsset(lib, LibraryPath);
+            }
+            return lib;
+        }
+
+        [MenuItem("CrisisVR/Voces/Exportar guion (CSV)")]
+        public static void ExportScript()
+        {
+            var lib = EnsureLibrary();
+            var have = new HashSet<string>();
+            foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { VoicesFolder }))
+                have.Add(Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(guid)).ToLowerInvariant());
+
+            var lines = ReadLines(PrototypeCharacters);
+            var sb = new StringBuilder();
+            sb.AppendLine("ID_linea,Personaje,Archivo,Estado,Texto");
+            int pending = 0;
+            foreach (var l in lines)
+            {
+                var file = l.character + "_" + l.key;
+                bool done = have.Contains(file.ToLowerInvariant()) || have.Contains(l.key.ToLowerInvariant());
+                if (!done) pending++;
+                sb.AppendLine(string.Join(",", Csv(l.id), Csv(l.character), Csv(file + ".ogg"), Csv(done ? "OK" : "PENDIENTE"), Csv(l.text)));
+            }
+            File.WriteAllText(CsvPath, sb.ToString(), new UTF8Encoding(true)); // BOM: Excel respeta las tildes
+            AssetDatabase.ImportAsset(CsvPath);
+            Debug.Log("[Voces] Guion exportado: " + CsvPath + " (" + lines.Count + " líneas de " + string.Join(", ", PrototypeCharacters) + ", " + pending + " pendientes).");
+        }
+
+        static string Csv(string s) { return "\"" + (s ?? "").Replace("\"", "\"\"").Replace("\r", " ").Replace("\n", " ") + "\""; }
+
+        [MenuItem("CrisisVR/Voces/Reconstruir VoiceLibrary")]
+        public static void Rebuild()
+        {
+            var lib = EnsureLibrary();
+            var lines = ReadLines(null);
+            var entries = new List<VoiceLibrary.Entry>();
+            var taken = new Dictionary<string, string>();
+            int unmatched = 0;
+
+            foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { VoicesFolder }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var name = Path.GetFileNameWithoutExtension(path);
+                var line = Match(lines, name);
+                if (line == null)
+                {
+                    unmatched++;
+                    Debug.LogWarning("[Voces] El archivo no coincide con ningún ID de línea de Yarn: " + path +
+                                     ". El nombre debe terminar en el ID (p. ej. Miguel_0a18b5e.ogg).", AssetDatabase.LoadAssetAtPath<AudioClip>(path));
+                    continue;
+                }
+                if (taken.TryGetValue(line.Value.id, out var other))
+                {
+                    Debug.LogWarning("[Voces] Dos archivos para " + line.Value.id + ": " + other + " y " + path + ". Se usa el primero.");
+                    continue;
+                }
+                taken[line.Value.id] = path;
+
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                var envelope = EnvelopeFor(clip, path);
+                if (envelope == null)
+                    Debug.LogWarning("[Voces] No se pudo calcular la envolvente de " + path + "; esa línea usará la boca procedural.", clip);
+                entries.Add(new VoiceLibrary.Entry { lineId = line.Value.id, character = line.Value.character, clip = clip, envelope = envelope });
+            }
+
+            lib.SetEntries(entries.OrderBy(e => e.lineId, StringComparer.Ordinal).ToArray());
+            EditorUtility.SetDirty(lib);
+            AssetDatabase.SaveAssets();
+
+            var report = new StringBuilder("[Voces] VoiceLibrary: " + entries.Count + " clips enlazados");
+            foreach (var who in PrototypeCharacters)
+            {
+                int total = lines.Count(l => string.Equals(l.character, who, StringComparison.OrdinalIgnoreCase));
+                int withAudio = entries.Count(e => string.Equals(e.character, who, StringComparison.OrdinalIgnoreCase));
+                report.Append(" | " + who + ": " + withAudio + "/" + total);
+            }
+            if (unmatched > 0) report.Append(" | sin coincidencia: " + unmatched);
+            Debug.Log(report.ToString());
+        }
+
+        static Line? Match(List<Line> lines, string fileName)
+        {
+            var lower = fileName.ToLowerInvariant();
+            foreach (var l in lines)
+            {
+                var key = l.key.ToLowerInvariant();
+                if (!lower.EndsWith(key, StringComparison.Ordinal)) continue;
+                int before = lower.Length - key.Length - 1;
+                if (before >= 0 && Uri.IsHexDigit(lower[before])) continue; // evita coincidencias parciales de un ID más largo
+                return l;
+            }
+            return null;
+        }
+
+        // El clip se decodifica solo en el editor. Si no está en "Decompress On Load", se cambia un instante y se restaura.
+        static float[] EnvelopeFor(AudioClip clip, string path)
+        {
+            var importer = AssetImporter.GetAtPath(path) as AudioImporter;
+            if (importer == null) return Compute(clip);
+            var original = importer.defaultSampleSettings;
+            if (original.loadType == AudioClipLoadType.DecompressOnLoad) return Compute(clip);
+
+            var temp = original;
+            temp.loadType = AudioClipLoadType.DecompressOnLoad;
+            importer.defaultSampleSettings = temp;
+            importer.SaveAndReimport();
+            try { return Compute(AssetDatabase.LoadAssetAtPath<AudioClip>(path)); }
+            finally
+            {
+                importer.defaultSampleSettings = original;
+                importer.SaveAndReimport();
+            }
+        }
+
+        /// <summary>RMS cada 20 ms, normalizado por el percentil 95 del propio clip (0..1) y con un piso de ruido.</summary>
+        public static float[] Compute(AudioClip clip)
+        {
+            if (clip == null || clip.samples <= 0) return null;
+            int ch = Mathf.Max(1, clip.channels);
+            var data = new float[clip.samples * ch];
+            if (!clip.GetData(data, 0)) return null;
+            return Compute(data, ch, clip.frequency);
+        }
+
+        public static float[] Compute(float[] data, int channels, int frequency)
+        {
+            int window = Mathf.Max(1, Mathf.RoundToInt(frequency / VoiceLibrary.EnvelopeRate));
+            int frames = data.Length / channels;
+            int count = frames / window;
+            if (count < 2) return null;
+            var rms = new float[count + 1];
+            for (int w = 0; w < count; w++)
+            {
+                double acc = 0;
+                for (int i = 0; i < window; i++)
+                {
+                    double v = 0;
+                    int baseIdx = (w * window + i) * channels;
+                    for (int c = 0; c < channels; c++) v += data[baseIdx + c];
+                    v /= channels;
+                    acc += v * v;
+                }
+                rms[w] = (float)Math.Sqrt(acc / window);
+            }
+            var audible = rms.Where(v => v > 1e-3f).OrderBy(v => v).ToArray();
+            float p95 = audible.Length > 0 ? audible[Mathf.Min(audible.Length - 1, (int)(audible.Length * .95f))] : 1f;
+            p95 = Mathf.Max(p95, 1e-4f);
+            float floor = p95 * .06f;
+            var env = new float[rms.Length];
+            for (int i = 0; i < env.Length; i++)
+                env[i] = rms[i] < floor ? 0f : Mathf.Pow(Mathf.Clamp01(rms[i] / p95), .8f);
+            return env;
+        }
+    }
+
+    /// <summary>Ajustes de importación para voces: mono, Vorbis, 24 kHz, comprimido en memoria. Solo al importar por primera vez.</summary>
+    public sealed class VoiceAudioPostprocessor : AssetPostprocessor
+    {
+        void OnPreprocessAudio()
+        {
+            if (!assetPath.StartsWith(VoiceLibraryBuilder.VoicesFolder + "/", StringComparison.Ordinal)) return;
+            if (!assetImporter.importSettingsMissing) return;
+            var importer = (AudioImporter)assetImporter;
+            importer.forceToMono = true;
+            importer.loadInBackground = true;
+            var s = importer.defaultSampleSettings;
+            s.loadType = AudioClipLoadType.CompressedInMemory;
+            s.compressionFormat = AudioCompressionFormat.Vorbis;
+            s.quality = .5f;
+            s.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate;
+            s.sampleRateOverride = 24000;
+            s.preloadAudioData = true;
+            importer.defaultSampleSettings = s;
+        }
+    }
+}

@@ -24,6 +24,8 @@ namespace CrisisVR
         [SerializeField, Min(.05f)] float walkSpeedThreshold = .3f;
         [SerializeField, Min(0f)] float crossFade = .25f;
         [SerializeField, Min(.1f)] float offsetBlendSeconds = .6f;
+        [Tooltip("Añade Act1StudentBlink (parpadeo automático con Exp_Blink) al arrancar.")]
+        [SerializeField] bool autoBlink = true;
 
         static readonly int SitHash = Animator.StringToHash("AN_Idle_Sit");
         static readonly int StandHash = Animator.StringToHash("AN_Idle_Stand");
@@ -52,6 +54,8 @@ namespace CrisisVR
                 // Cada alumno arranca en un punto distinto del ciclo para que no se muevan al unísono.
                 animator.Play(SitHash, 0, Random.value);
             }
+            if (autoBlink && GetComponent<Act1StudentBlink>() == null)
+                gameObject.AddComponent<Act1StudentBlink>();
         }
 
         void Update()

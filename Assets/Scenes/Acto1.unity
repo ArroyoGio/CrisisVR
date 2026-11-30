@@ -2186,6 +2186,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &48197510
 GameObject:
   m_ObjectHideFlags: 0
@@ -12106,6 +12107,121 @@ MonoBehaviour:
   seatedLocalPosition: {x: 0, y: 0, z: 0}
   walkSpeedThreshold: 0.3
   crossFade: 0.25
+--- !u!114 &190411076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 190411073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebe31e6cf0dcdd94a8837bd36a980f4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.CharacterVoice
+  characterName: Rodrigo
+  source: {fileID: 190411077}
+  volume: 1
+  minDistance: 1.5
+  maxDistance: 15
+  outputLatency: 0.04
+--- !u!82 &190411077
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 190411073}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &190478082
 GameObject:
   m_ObjectHideFlags: 0
@@ -15192,6 +15308,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &246393279
 GameObject:
   m_ObjectHideFlags: 0
@@ -22471,6 +22588,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &388845488
 GameObject:
   m_ObjectHideFlags: 0
@@ -24610,6 +24728,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &429281384
 GameObject:
   m_ObjectHideFlags: 0
@@ -34261,6 +34380,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &594283821
 GameObject:
   m_ObjectHideFlags: 0
@@ -35591,6 +35711,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &602297204
 GameObject:
   m_ObjectHideFlags: 0
@@ -39165,6 +39286,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &689953358
 GameObject:
   m_ObjectHideFlags: 0
@@ -43787,6 +43909,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &802495584
 GameObject:
   m_ObjectHideFlags: 0
@@ -47363,6 +47486,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &841710503
 GameObject:
   m_ObjectHideFlags: 0
@@ -52843,6 +52967,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &914628941
 GameObject:
   m_ObjectHideFlags: 0
@@ -57471,12 +57596,16 @@ PrefabInstance:
       objectReference: {fileID: 7545569452688597077, guid: 4cce8b1076fc99d47887b3fdbd992373, type: 3}
     - target: {fileID: 8309902628685535410, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: dialoguePresenters.Array.size
-      value: 4
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 8309902628685535410, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: 'dialoguePresenters.Array.data[3]'
       value: 
       objectReference: {fileID: 1837842737}
+    - target: {fileID: 8309902628685535410, guid: 52571f68872914e24837210513edea1d, type: 3}
+      propertyPath: 'dialoguePresenters.Array.data[4]'
+      value: 
+      objectReference: {fileID: 1837842739}
     - target: {fileID: 9078442560890639579, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -57492,6 +57621,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7262066351540048079, guid: 52571f68872914e24837210513edea1d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1837842737}
+    - targetCorrespondingSourceObject: {fileID: 7262066351540048079, guid: 52571f68872914e24837210513edea1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1837842739}
     - targetCorrespondingSourceObject: {fileID: 3416868783655305253, guid: 52571f68872914e24837210513edea1d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 986767485}
@@ -71856,6 +71988,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1568791979062649068, guid: e03169bc5931d0540b7dfa0cf21a70e6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 190411074}
+    - targetCorrespondingSourceObject: {fileID: 1568791979062649068, guid: e03169bc5931d0540b7dfa0cf21a70e6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 190411077}
+    - targetCorrespondingSourceObject: {fileID: 1568791979062649068, guid: e03169bc5931d0540b7dfa0cf21a70e6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 190411076}
   m_SourcePrefab: {fileID: 100100000, guid: e03169bc5931d0540b7dfa0cf21a70e6, type: 3}
 --- !u!114 &1246673449 stripped
 MonoBehaviour:
@@ -72100,6 +72238,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &1253313666
 GameObject:
   m_ObjectHideFlags: 0
@@ -85396,6 +85535,8 @@ MonoBehaviour:
   noticeDelay: 0.9
   seatWaitMax: 60
   seatReturnRadius: 0.6
+  frontLineZ: 1.35
+  talkStandoff: 0.4
 --- !u!114 &1475119602
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -86535,6 +86676,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &1505986478
 GameObject:
   m_ObjectHideFlags: 0
@@ -102062,6 +102204,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.SpeakerPresenter
   speakers: []
+--- !u!114 &1837842739
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1837842735}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 520875e5b8e3c574ba19bd22ffe6808b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.VoiceLinePresenter
+  library: {fileID: 11400000, guid: b7f3a82faa7987746a9cb4bf38a2f776, type: 2}
+  runner: {fileID: 986767483}
+  fallbackTo2D: 1
+  fallbackVolume: 1
 --- !u!1 &1838110355
 GameObject:
   m_ObjectHideFlags: 0
@@ -103540,6 +103698,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &1863653220
 GameObject:
   m_ObjectHideFlags: 0
@@ -103947,6 +104106,9 @@ GameObject:
   - component: {fileID: 1870301618}
   - component: {fileID: 1870301619}
   - component: {fileID: 1870301620}
+  - component: {fileID: 1870301621}
+  - component: {fileID: 1870301623}
+  - component: {fileID: 1870301622}
   m_Layer: 0
   m_Name: Miguel
   m_TagString: Untagged
@@ -104105,6 +104267,140 @@ MonoBehaviour:
   seatedLocalPosition: {x: 0, y: 0.371, z: 0.448}
   walkSpeedThreshold: 0.3
   crossFade: 0.25
+--- !u!114 &1870301621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1870301614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29b9227d80a993b41a2421623581b9ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.Act1StudentBlink
+  interval: {x: 2.4, y: 6}
+  doubleBlinkChance: 0.12
+  closeTime: {x: 0.07, y: 0.1}
+  holdTime: {x: 0.02, y: 0.05}
+  openTime: {x: 0.14, y: 0.2}
+  peakWeight: 100
+  onlyWhenVisible: 1
+--- !u!114 &1870301622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1870301614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebe31e6cf0dcdd94a8837bd36a980f4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.CharacterVoice
+  characterName: Miguel
+  source: {fileID: 1870301623}
+  volume: 1
+  minDistance: 1.5
+  maxDistance: 15
+  outputLatency: 0.04
+--- !u!82 &1870301623
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1870301614}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &1873810726
 GameObject:
   m_ObjectHideFlags: 0
@@ -110816,6 +111112,7 @@ MonoBehaviour:
   walkSpeedThreshold: 0.3
   crossFade: 0.25
   offsetBlendSeconds: 0.6
+  autoBlink: 1
 --- !u!1 &2008435145
 GameObject:
   m_ObjectHideFlags: 0
