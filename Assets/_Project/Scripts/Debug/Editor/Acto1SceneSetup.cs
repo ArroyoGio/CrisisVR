@@ -310,7 +310,7 @@ namespace CrisisVR.Editor
             if (runner == null) throw new InvalidOperationException("El prefab de Yarn Spinner no contiene DialogueRunner.");
             runner.SetProject(project);
             system.transform.SetParent(camera.transform, false);
-            system.transform.localPosition = new Vector3(0, -.28f, 1.3f);
+            system.transform.localPosition = new Vector3(0, .05f, .6f);
             system.transform.localRotation = Quaternion.identity;
             system.transform.localScale = Vector3.one;
 

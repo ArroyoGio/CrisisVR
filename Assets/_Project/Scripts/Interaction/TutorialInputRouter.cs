@@ -23,6 +23,7 @@ namespace CrisisVR
         public ContinuousTurnProvider continuousTurn;
         public InputActionAsset actions;
         public NearFarInteractor[] interactors = new NearFarInteractor[0];
+        XRInputButtonReader[] gripSelectInputs;
         public bool RightMovement { get; private set; }
         InputAction leftStick, rightStick;
         bool neutral = true, moved;
@@ -32,9 +33,11 @@ namespace CrisisVR
         void Awake()
         {
             ConfigureTrackingSpace();
-            // VERIFICAR: en XRI 3.5.1 no se reasigna interactors[].selectInput en Play;
-            // la referencia de accion cacheada no se refresca y el near-field usa uiPressInput.
-            // El agarre se controla por estado (interactable) sin tocar los lectores del interactor.
+            // Conserva la acción original de agarre para el paso Grab. En el resto de
+            // pasos, el tutorial enseña a seleccionar con el gatillo (UI Press).
+            gripSelectInputs = new XRInputButtonReader[interactors.Length];
+            for (int i = 0; i < interactors.Length; i++)
+                if (interactors[i] != null) gripSelectInputs[i] = interactors[i].selectInput;
             leftStick = new InputAction(binding: "<XRController>{LeftHand}/primary2DAxis", type: InputActionType.Value);
             rightStick = new InputAction(binding: "<XRController>{RightHand}/primary2DAxis", type: InputActionType.Value);
         }
@@ -90,10 +93,18 @@ namespace CrisisVR
             grabMode = grabbing;
             for (int i=0;i<interactors.Length;i++)
             {
+                if (interactors[i] == null) continue;
                 var press = interactors[i].uiPressInput;
-                if (press == null) continue;
-                if (grabbing) press.DisableDirectActionIfModeUsed();
-                else press.EnableDirectActionIfModeUsed();
+                if (grabbing)
+                {
+                    if (gripSelectInputs[i] != null) interactors[i].selectInput = gripSelectInputs[i];
+                    press?.DisableDirectActionIfModeUsed();
+                }
+                else if (press != null)
+                {
+                    interactors[i].selectInput = press;
+                    press.EnableDirectActionIfModeUsed();
+                }
             }
         }
         void OnDisable() { leftStick?.Disable(); rightStick?.Disable(); }

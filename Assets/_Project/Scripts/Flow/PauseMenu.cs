@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using TMPro;
 using Yarn.Unity;
 
 namespace CrisisVR
@@ -20,6 +21,11 @@ namespace CrisisVR
         [SerializeField] bool logPauseToSession = true;
 
         InputAction menuAction;
+        InputAction menuNavigateAction;
+        InputAction menuSubmitAction;
+        Button[] menuButtons;
+        int selectedMenuButton;
+        float nextMenuNavigationTime;
         bool ending;
         public bool AllowPause { get; set; } = true;
         public bool IsOpen => panel != null && panel.activeSelf;
@@ -31,7 +37,34 @@ namespace CrisisVR
             if (continueButton != null) continueButton.onClick.AddListener(Resume);
             if (endSessionButton != null) endSessionButton.onClick.AddListener(EndSession);
 
+            menuButtons = new[] { continueButton, endSessionButton };
+            foreach (var button in menuButtons)
+            {
+                if (button == null) continue;
+                var colors = button.colors;
+                colors.selectedColor = new Color(0.25f, 0.82f, 0.95f, 1f);
+                colors.highlightedColor = new Color(0.35f, 0.76f, 0.9f, 1f);
+                button.colors = colors;
+            }
+            AddControllerInstructions();
+            menuNavigateAction = new InputAction("CrisisVR Navegar pausa", InputActionType.Value, expectedControlType: "Vector2");
+            menuNavigateAction.AddBinding("<XRController>{LeftHand}/primary2DAxis");
+            menuNavigateAction.AddBinding("<XRController>{RightHand}/primary2DAxis");
+            menuSubmitAction = new InputAction("CrisisVR Seleccionar pausa", InputActionType.Button);
+            menuSubmitAction.AddBinding("<XRController>{LeftHand}/primaryButton");
+            menuSubmitAction.AddBinding("<XRController>{RightHand}/primaryButton");
+            menuSubmitAction.AddBinding("<QuestTouchPlusController>{LeftHand}/primaryButton");
+            menuSubmitAction.AddBinding("<QuestTouchPlusController>{RightHand}/primaryButton");
+            menuSubmitAction.AddBinding("<XRController>{LeftHand}/triggerPressed");
+            menuSubmitAction.AddBinding("<XRController>{RightHand}/triggerPressed");
+            menuSubmitAction.AddBinding("<Keyboard>/enter");
+            menuSubmitAction.performed += _ => SubmitSelectedButton();
+
             menuAction = new InputAction("CrisisVR Pausa", InputActionType.Button);
+            // OpenXR expone el botón izquierdo del Quest Touch Plus como `menu` en su
+            // layout específico. El layout XRController genérico no siempre resuelve
+            // MenuButton aunque la acción exista en el perfil del Quest 3.
+            menuAction.AddBinding("<QuestTouchPlusController>{LeftHand}/menu");
             menuAction.AddBinding("<XRController>{LeftHand}/{MenuButton}");
             menuAction.AddBinding("<XRController>{LeftHand}/menu");
             menuAction.AddBinding("<XRController>{LeftHand}/menuButton");
@@ -40,11 +73,26 @@ namespace CrisisVR
         }
 
         void OnEnable() => menuAction?.Enable();
-        void OnDisable() => menuAction?.Disable();
+        void OnDisable()
+        {
+            menuAction?.Disable();
+            menuNavigateAction?.Disable();
+            menuSubmitAction?.Disable();
+        }
+
+        void Update()
+        {
+            if (!IsOpen || menuNavigateAction == null || Time.unscaledTime < nextMenuNavigationTime) return;
+            var direction = menuNavigateAction.ReadValue<Vector2>();
+            if (direction.y > 0.6f) MoveMenuSelection(-1);
+            else if (direction.y < -0.6f) MoveMenuSelection(1);
+        }
 
         void OnDestroy()
         {
             menuAction?.Dispose();
+            menuNavigateAction?.Dispose();
+            menuSubmitAction?.Dispose();
             GamePause.Reset();
         }
 
@@ -61,12 +109,18 @@ namespace CrisisVR
             GamePause.SetPaused(true);
             SetHiddenCanvases(false);
             if (panel != null) panel.SetActive(true);
+            selectedMenuButton = 0;
+            SelectMenuButton();
+            menuNavigateAction?.Enable();
+            menuSubmitAction?.Enable();
             if (logPauseToSession) SessionRuntime.LogEvent("PAUSA");
         }
 
         public void Resume()
         {
             if (ending || !IsOpen) return;
+            menuNavigateAction?.Disable();
+            menuSubmitAction?.Disable();
             if (panel != null) panel.SetActive(false);
             SetHiddenCanvases(true);
             GamePause.SetPaused(false);
@@ -98,6 +152,61 @@ namespace CrisisVR
             if (hideWhilePaused == null) return;
             foreach (var canvas in hideWhilePaused)
                 if (canvas != null) canvas.enabled = visible;
+        }
+
+        void MoveMenuSelection(int direction)
+        {
+            if (menuButtons == null || menuButtons.Length == 0) return;
+            selectedMenuButton = (selectedMenuButton + direction + menuButtons.Length) % menuButtons.Length;
+            nextMenuNavigationTime = Time.unscaledTime + 0.3f;
+            SelectMenuButton();
+        }
+
+        void SelectMenuButton()
+        {
+            if (menuButtons == null || selectedMenuButton < 0 || selectedMenuButton >= menuButtons.Length) return;
+            var button = menuButtons[selectedMenuButton];
+            if (button != null && button.isActiveAndEnabled && button.interactable)
+                button.Select();
+        }
+
+        void SubmitSelectedButton()
+        {
+            if (!IsOpen || menuButtons == null || selectedMenuButton < 0 || selectedMenuButton >= menuButtons.Length) return;
+            var button = menuButtons[selectedMenuButton];
+            if (button != null && button.isActiveAndEnabled && button.interactable)
+                button.onClick.Invoke();
+        }
+
+        void AddControllerInstructions()
+        {
+            if (panel == null || panel.transform.Find("PauseControlsHint") != null) return;
+            var hint = new GameObject("PauseControlsHint", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            hint.transform.SetParent(panel.transform, false);
+            var rect = hint.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(0f, -5f);
+            rect.sizeDelta = new Vector2(820f, 82f);
+            var text = hint.GetComponent<TextMeshProUGUI>();
+            TMP_Text fontSource = continueButton != null ? continueButton.GetComponentInChildren<TMP_Text>(true) : null;
+            if (fontSource == null && endSessionButton != null)
+                fontSource = endSessionButton.GetComponentInChildren<TMP_Text>(true);
+            if (fontSource != null)
+            {
+                text.font = fontSource.font;
+                text.fontSharedMaterial = fontSource.fontSharedMaterial;
+            }
+            else if (TMP_Settings.defaultFontAsset != null)
+            {
+                text.font = TMP_Settings.defaultFontAsset;
+            }
+            text.text = "Joystick ↑ / ↓: marcar una opción\nX / A o gatillo: elegir";
+            text.fontSize = 28f;
+            text.alignment = TextAlignmentOptions.Center;
+            text.color = new Color(0.72f, 0.91f, 0.97f, 1f);
+            text.raycastTarget = false;
+            text.enableWordWrapping = false;
         }
     }
 }

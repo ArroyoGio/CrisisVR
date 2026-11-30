@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Movement;
+using UnityEngine.XR;
 using Yarn.Unity;
 
 namespace CrisisVR
@@ -25,6 +26,8 @@ namespace CrisisVR
         [SerializeField] Act1ProjectReturn projectReturn;
         // Opcional (solo Acto1.unity): al cerrarse la oportunidad de corregir no se cubre la vista con la tarjeta de salida; el paso al Acto 2 ocurre dentro del aula (Act2Handoff).
         [SerializeField] bool continuousExit;
+        // En Acto1 permite avanzar Yarn con A/X de los mandos, incluso si el rayo UI no alcanza el botón.
+        [SerializeField] bool controllerButtonsAdvanceDialogue;
         Act1ProfessorMotion professorMotion;
         Act1TransitionCard transitionCard;
 
@@ -37,6 +40,8 @@ namespace CrisisVR
         bool decisionMade;
         bool actStarted;
         bool actCompleted;
+        bool leftPrimaryButtonWasPressed;
+        bool rightPrimaryButtonWasPressed;
         public bool Reintento { get; private set; }
         public bool DecisionRegistrada { get; private set; }
         public bool AwaitingDelivery => deliverButton != null && deliverButton.activeInHierarchy;
@@ -87,8 +92,24 @@ namespace CrisisVR
 
         void Update()
         {
+            if (controllerButtonsAdvanceDialogue) PollControllerDialogueInput();
             if (!waitingForDecision || decisionMade || !decisionTimer.Tick(Time.deltaTime)) return;
             ExpireDecision();
+        }
+
+        void PollControllerDialogueInput()
+        {
+            InputDevice left = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
+            InputDevice right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+            bool leftPressed = left.isValid && left.TryGetFeatureValue(CommonUsages.primaryButton, out bool leftValue) && leftValue;
+            bool rightPressed = right.isValid && right.TryGetFeatureValue(CommonUsages.primaryButton, out bool rightValue) && rightValue;
+
+            if (dialogueRunner != null && dialogueRunner.IsDialogueRunning && !GamePause.IsPaused &&
+                ((leftPressed && !leftPrimaryButtonWasPressed) || (rightPressed && !rightPrimaryButtonWasPressed)))
+                dialogueRunner.RequestNextLine();
+
+            leftPrimaryButtonWasPressed = leftPressed;
+            rightPrimaryButtonWasPressed = rightPressed;
         }
 
         // Ruta «no actúa»: vence la espera de 45 s sin selección.

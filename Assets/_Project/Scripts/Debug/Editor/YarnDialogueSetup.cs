@@ -58,7 +58,7 @@ namespace CrisisVR.Editor
             system.transform.SetParent(camera.transform, false);
             // Keep the dialogue plane in front of nearby scene geometry while preserving
             // its apparent size and vertical position in the headset.
-            system.transform.localPosition = new Vector3(0, -0.129f, 0.6f);
+            system.transform.localPosition = new Vector3(0, 0.05f, 0.6f);
             system.transform.localRotation = Quaternion.identity;
             system.transform.localScale = Vector3.one;
 
@@ -175,7 +175,7 @@ namespace CrisisVR.Editor
             labelRect.offsetMin = Vector2.zero;
             labelRect.offsetMax = Vector2.zero;
             var label = labelObject.GetComponent<TextMeshProUGUI>();
-            label.text = "CONTINUAR";
+            label.text = "A / X  ·  CONTINUAR";
             label.fontSize = 26;
             label.fontStyle = FontStyles.Bold;
             label.alignment = TextAlignmentOptions.Center;
@@ -187,6 +187,30 @@ namespace CrisisVR.Editor
             serializedHandler.FindProperty("dialogueRunner").objectReferenceValue = runner;
             serializedHandler.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(handler);
+
+            ConfigureXRUIEventSystem(system);
+        }
+
+        static void ConfigureXRUIEventSystem(GameObject dialogueSystem)
+        {
+            // El EventSystem del prefab de Yarn se desactiva al colocarlo en VR.
+            // La escena debe conservar uno activo con XRUIInputModule para que los
+            // mandos puedan pulsar Continue Button mediante TrackedDeviceGraphicRaycaster.
+            foreach (var embedded in dialogueSystem.GetComponentsInChildren<EventSystem>(true))
+                embedded.gameObject.SetActive(false);
+
+            var eventSystem = UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .FirstOrDefault(item => item.gameObject.activeInHierarchy);
+            if (eventSystem == null)
+            {
+                var eventObject = new GameObject("EventSystem");
+                eventSystem = eventObject.AddComponent<EventSystem>();
+            }
+
+            foreach (var module in eventSystem.GetComponents<BaseInputModule>())
+                if (!(module is XRUIInputModule)) module.enabled = false;
+            if (eventSystem.GetComponent<XRUIInputModule>() == null)
+                eventSystem.gameObject.AddComponent<XRUIInputModule>();
         }
     }
 }

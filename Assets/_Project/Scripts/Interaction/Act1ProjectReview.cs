@@ -63,6 +63,7 @@ namespace CrisisVR
         // Los colliders llegan más adelante que la tapa agarrable para que el rayo nunca agarre la tapa por error.
         const float ColliderDepth = .012f;
         const float ColliderOffset = -.004f;
+        const float InterfaceScale = 1.5f;
         // Una permanencia del rayo sobre un elemento solo se registra si dura al menos esto (segundos).
         const float MinHoverLogged = .4f;
 
@@ -371,6 +372,7 @@ namespace CrisisVR
 
             panel = new GameObject("Panel_Revision");
             panel.transform.SetParent(transform, false);
+            panel.transform.localScale = new Vector3(InterfaceScale, InterfaceScale, 1f);
 
             // Placa que cubre el Overlay existente y que, con su collider, evita que el rayo agarre la tapa entre elementos.
             var plate = new GameObject("Fondo_Panel").transform;

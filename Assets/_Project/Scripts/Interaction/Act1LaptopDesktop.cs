@@ -63,6 +63,7 @@ namespace CrisisVR
         static float Zt(int layer) => Zq(layer) - .0010f;
         const float ColliderDepth = .012f;
         const float ColliderOffset = -.004f;
+        const float InterfaceScale = 1.5f;
 
         sealed class Btn
         {
@@ -641,8 +642,10 @@ namespace CrisisVR
 
             desktopRoot = new GameObject("Escritorio");
             desktopRoot.transform.SetParent(transform, false);
+            desktopRoot.transform.localScale = new Vector3(InterfaceScale, InterfaceScale, 1f);
             barRoot = new GameObject("Barra_Tareas");
             barRoot.transform.SetParent(transform, false);
+            barRoot.transform.localScale = new Vector3(InterfaceScale, InterfaceScale, 1f);
 
             BuildWallpaperAndIcons(desktopRoot.transform);
             filesWin = BuildFilesWindow(desktopRoot.transform);

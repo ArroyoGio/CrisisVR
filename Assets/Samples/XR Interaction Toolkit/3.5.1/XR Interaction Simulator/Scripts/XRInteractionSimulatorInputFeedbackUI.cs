@@ -350,6 +350,15 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.InteractionSimulator
         /// </summary>
         protected void Update()
         {
+            // The simulator creates this UI at runtime. Unity may call Update once
+            // before Start has built these lookup tables; skip that frame safely.
+            if (m_Simulator == null || m_DeviceLifecycleManager == null || m_HandPlaybackManager == null ||
+                m_ControllerInputPanels == null || m_ControllerInputBgs == null ||
+                m_OtherControllerInputPanels == null || m_OtherControllerInputBgs == null ||
+                m_HandExpressionPanels == null || m_HandExpressionBgs == null ||
+                m_OtherHandExpressionPanels == null || m_OtherHandExpressionBgs == null)
+                return;
+
             HandleActiveDeviceModePanels();
             HandleOtherDeviceModePanels();
             HandleGeneralInputFeedback();
@@ -1078,7 +1087,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.InteractionSimulator
                 return;
             }
 
-            bg.color = highlightColor;
+            if (bg != null) bg.color = highlightColor;
             m_PreviousControllerInputMode = m_Simulator.controllerInputMode;
         }
 
@@ -1093,7 +1102,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.InteractionSimulator
                 return;
             }
 
-            bg.color = highlightColor;
+            if (bg != null) bg.color = highlightColor;
         }
 
         void HighlightActiveHandInputMode(Color highlightColor)
@@ -1113,7 +1122,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.InteractionSimulator
                 return;
             }
 
-            bg.color = highlightColor;
+            if (bg != null) bg.color = highlightColor;
         }
 
         void HighlightOtherHandInputMode(string handExpressionName, Color highlightColor)
@@ -1132,7 +1141,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.InteractionSimulator
                 return;
             }
 
-            bg.color = highlightColor;
+            if (bg != null) bg.color = highlightColor;
         }
 
         void ClearActiveInputModePanels()
@@ -1190,17 +1199,19 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.InteractionSimulator
 
         void ClearHighlightedHandPanels(Dictionary<string, Image> bgs)
         {
+            if (bgs == null) return;
             foreach (var bg in bgs.Values)
             {
-                bg.color = k_DefaultPanelColor;
+                if (bg != null) bg.color = k_DefaultPanelColor;
             }
         }
 
         void ClearHighlightedControllerPanels(Dictionary<ControllerInputMode, Image> bgs)
         {
+            if (bgs == null) return;
             foreach (var bg in bgs.Values)
             {
-                bg.color = k_DefaultPanelColor;
+                if (bg != null) bg.color = k_DefaultPanelColor;
             }
         }
     }

@@ -140,7 +140,7 @@ namespace CrisisVR
             Vector3 delta = seatSpawn.position - origin.Camera.transform.position;
             delta.y = 0f;
             origin.transform.position += delta;
-            if (hadCc) cc.enabled = true;
+            RestoreCharacterController(cc, hadCc);
             LockLocomotion();
         }
 
@@ -204,7 +204,23 @@ namespace CrisisVR
             bool hadCc = cc != null && cc.enabled;
             if (hadCc) cc.enabled = false;
             origin.transform.position += delta;
-            if (hadCc) cc.enabled = true;
+            RestoreCharacterController(cc, hadCc);
+        }
+
+        static void RestoreCharacterController(CharacterController controller, bool wasEnabled)
+        {
+            if (controller == null || !wasEnabled) return;
+
+            // Unity rejects re-enabling a CharacterController when Step Offset exceeds
+            // its scaled height plus twice its scaled radius. Keep rig overrides valid.
+            Vector3 scale = controller.transform.lossyScale;
+            float verticalScale = Mathf.Abs(scale.y);
+            float radialScale = Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+            float maxStepOffset = verticalScale > .0001f
+                ? controller.height + 2f * controller.radius * radialScale / verticalScale
+                : 0f;
+            controller.stepOffset = Mathf.Clamp(controller.stepOffset, 0f, Mathf.Max(0f, maxStepOffset - .001f));
+            controller.enabled = true;
         }
 
         void LockLocomotion()

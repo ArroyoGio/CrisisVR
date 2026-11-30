@@ -74,6 +74,7 @@ namespace CrisisVR
         // llegan más adelante para que el rayo los alcance antes y nunca agarre la tapa por error.
         const float ColliderDepth = .012f;
         const float ColliderOffset = -.004f;
+        const float InterfaceScale = 1.5f;
 
         sealed class PanelButton
         {
@@ -284,6 +285,7 @@ namespace CrisisVR
 
             panel = new GameObject("Panel");
             panel.transform.SetParent(transform, false);
+            panel.transform.localScale = new Vector3(InterfaceScale, InterfaceScale, 1f);
 
             // Placa que cubre el Overlay existente y que, con su collider, evita que el rayo agarre la tapa entre botones.
             var plate = new GameObject("Fondo_Panel").transform;
