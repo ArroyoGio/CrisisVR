@@ -199,3 +199,12 @@
 - **Pruebas (Editor sin foco, sin visor):** EditMode 56/57; falla `R04_OrdenDeEscenasDelBuild` porque busca `Assets/Scenes/Act1.unity` y el build tiene `Acto1.unity`. PlayMode: `Acto2Acto3ReunionPlayTests` 2/2; `Acto1HaciaActo2PlayTests` 0/3 (línea 201 espera que Miguel desaparezca al empezar el Acto 2, y ahora sale caminando). No se repitieron las pruebas de voces.
 - **Pendiente:** actualizar esas tres pruebas desactualizadas (decisión del equipo); generar audios y reconstruir `VoiceLibrary`; probar en Quest 3.
 - Estado: **COMPILA**; **SIN VERIFICAR** en visor. Uso de IA: Claude aplicó los dos ajustes y ejecutó las pruebas.
+
+## 2026-12-01 — Desactivación del teletransporte de los mandos
+
+- Agente: Codex (GPT-6).
+- Se modificó desde Unity Editor el prefab base `Assets/Samples/XR Interaction Toolkit/3.5.1/Starter Assets/Prefabs/XR Origin (XR Rig).prefab`: se quitaron de ambos `ControllerInputActionManager` las referencias a `Teleport Mode`, `Teleport Mode Cancel` y `Teleport Interactor`; se desactivó el rayo de teletransporte y la opción de teletransporte durante interacción cercana. Así queda bloqueado en los rigs y variantes que heredan de este prefab.
+- Comprobación en Unity Editor 6000.3.9f1: escena activa `Assets/Scenes/Acto1.unity`, los dos mandos reportan sin acciones ni interactor de teletransporte. Revisión de todos los prefabs de `Assets`: ningún `ControllerInputActionManager` conserva esas referencias. No se ejecutaron pruebas ni se probó en Quest.
+- Archivos modificados por esta tarea: el prefab XR Origin base, `Docs/DECISIONES.md` y `Docs/PROGRESS.md`.
+- Pendiente: validar la locomoción y la interacción de los mandos en Play Mode y en Meta Quest 3.
+- Estado: **SIN VERIFICAR**. Uso de IA: Codex (GPT-6) cambió la configuración del rig con Unity Editor.
