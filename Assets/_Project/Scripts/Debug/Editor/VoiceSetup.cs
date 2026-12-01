@@ -64,6 +64,22 @@ namespace CrisisVR.Editor
                 configured++;
             }
 
+            // En pantalla, Rodrigo es el alumno que referencia Act2Handoff (Alumno_NN o su CVR_Est_NN), no el "placeholder visual"
+            // inactivo del Acto 2: la voz debe vivir en el personaje que realmente habla, o el audio sonaría en 2D y sin boca guiada.
+            foreach (var handoff in UnityEngine.Object.FindObjectsByType<Act2Handoff>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var rodrigo = new SerializedObject(handoff).FindProperty("rodrigo").objectReferenceValue as Transform;
+                if (rodrigo == null) continue;
+                var voice = rodrigo.GetComponent<CharacterVoice>();
+                if (voice == null) voice = rodrigo.gameObject.AddComponent<CharacterVoice>();
+                var voiceSo = new SerializedObject(voice);
+                voiceSo.FindProperty("characterName").stringValue = "Rodrigo";
+                voiceSo.FindProperty("source").objectReferenceValue = voice.GetComponent<AudioSource>();
+                voiceSo.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(voice);
+                configured++;
+            }
+
             EditorUtility.SetDirty(presenter);
             EditorUtility.SetDirty(runner);
             EditorSceneManager.MarkSceneDirty(scene);

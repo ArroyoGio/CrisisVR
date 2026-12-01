@@ -276,7 +276,10 @@ public class Acto1Acto2TransicionPlayTests
         Assert.Less(rodrigoMaxJump, .25f, "Rodrigo dio un salto de posición (aparición/teletransporte).");
         // Rodrigo espera junto al participante mientras decide; vuelve a su asiento solo después de la decisión.
         Assert.AreEqual("RodrigoWaiting", Handoff(c), "Rodrigo debe esperar la decisión del participante.");
-        Assert.Less(Vector3.Distance(Head().transform.position, rodrigoGo.transform.position), 2.2f, "Rodrigo debe permanecer cerca del participante mientras decide.");
+        // Distancia horizontal (XZ): la altura de la cabeza no mide cercanía (en el Editor la cámara va a 1.6 m, T-14) y con la distancia 3D
+        // la prueba dependía del modo de seguimiento. Rodrigo no se movió: se mide lo mismo, sin la componente vertical.
+        float rodrigoHorizontal = Vector3.ProjectOnPlane(Head().transform.position - rodrigoGo.transform.position, Vector3.up).magnitude;
+        Assert.Less(rodrigoHorizontal, 2.2f, "Rodrigo debe permanecer cerca del participante mientras decide (distancia horizontal: " + rodrigoHorizontal.ToString("F2") + " m).");
 
         // Carpeta y tablet sobre la cara superior del pupitre, a derecha e izquierda del participante.
         var folder = GameObject.Find("carpeta_plan_original");

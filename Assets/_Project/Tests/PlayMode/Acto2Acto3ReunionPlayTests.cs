@@ -185,7 +185,7 @@ public class Acto2Acto3ReunionPlayTests
 
     static string Stage(Ctx c) => Get(c.meeting, "CurrentStage").ToString();
 
-    // Líneas esperadas de un nodo, leídas de Act3.yarn (sin el nombre del hablante).
+    // Líneas esperadas de un nodo, leídas de Act3.yarn (sin el nombre del hablante ni la etiqueta #line:).
     static List<(string speaker, string text)> YarnNode(string title)
     {
         string path = Path.Combine(Application.dataPath, "_Project/Yarn/Act3.yarn");
@@ -197,7 +197,11 @@ public class Acto2Acto3ReunionPlayTests
         {
             string l = lines[i].Trim();
             int colon = l.IndexOf(": ", StringComparison.Ordinal);
-            if (colon > 0) result.Add((l.Substring(0, colon), l.Substring(colon + 2)));
+            if (colon <= 0) continue;
+            string text = l.Substring(colon + 2);
+            int tag = text.IndexOf("#line:", StringComparison.Ordinal); // los .yarn llevan #line:ID permanente (voces)
+            if (tag >= 0) text = text.Substring(0, tag);
+            result.Add((l.Substring(0, colon), text.Trim()));
         }
         return result;
     }

@@ -24,10 +24,27 @@ namespace CrisisVR.Editor
         public const string CsvPath = VoicesFolder + "/guion_voces.csv";
         const string ProjectPath = "Assets/_Project/Yarn/CrisisVR.yarnproject";
 
-        // Personajes del prototipo. Para ampliar a más personajes basta añadirlos aquí.
-        public static readonly string[] PrototypeCharacters = { "Miguel", "Rodrigo" };
+        // Personajes con voz IA en los tres actos (Miguel y Rodrigo en el aula; Lucía, Andrés y Mateo en la videollamada del Acto 3).
+        // «Tú», Indicaciones, Sistema, Laptop, Tablet, avisos y el tutorial no tienen voz. Para añadir personajes basta incluirlos aquí.
+        public static readonly string[] PrototypeCharacters = { "Miguel", "Rodrigo", "Lucía", "Andrés", "Mateo" };
+
+        // Archivos .yarn fuera de la versión actual (Act1.unity salió del build en T-15): se conservan con sus etiquetas #line:,
+        // pero sus líneas no entran al guion de voces ni a la generación de audios.
+        public static readonly string[] LegacyYarnFiles = { "Assets/_Project/Scripts/Build/Acts/Act1.yarn" };
 
         public struct Line { public string id, key, character, text; }
+
+        static HashSet<string> LegacyLineIds()
+        {
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var path in LegacyYarnFiles)
+            {
+                if (!File.Exists(path)) continue;
+                foreach (Match m in Regex.Matches(File.ReadAllText(path), @"#line:([0-9a-fA-F]+)"))
+                    ids.Add("line:" + m.Groups[1].Value);
+            }
+            return ids;
+        }
 
         public static List<Line> ReadLines(string[] onlyCharacters)
         {
@@ -74,23 +91,87 @@ namespace CrisisVR.Editor
             foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { VoicesFolder }))
                 have.Add(Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(guid)).ToLowerInvariant());
 
-            var lines = ReadLines(PrototypeCharacters);
+            var legacy = LegacyLineIds();
+            var lines = ReadLines(PrototypeCharacters).Where(l => !legacy.Contains(l.id)).ToList();
             var sb = new StringBuilder();
             sb.AppendLine("ID_linea,Personaje,Archivo,Estado,Texto");
             int pending = 0;
             foreach (var l in lines)
             {
-                var file = l.character + "_" + l.key;
+                var file = FileSafe(l.character) + "_" + l.key;
                 bool done = have.Contains(file.ToLowerInvariant()) || have.Contains(l.key.ToLowerInvariant());
                 if (!done) pending++;
                 sb.AppendLine(string.Join(",", Csv(l.id), Csv(l.character), Csv(file + ".ogg"), Csv(done ? "OK" : "PENDIENTE"), Csv(l.text)));
             }
             File.WriteAllText(CsvPath, sb.ToString(), new UTF8Encoding(true)); // BOM: Excel respeta las tildes
             AssetDatabase.ImportAsset(CsvPath);
-            Debug.Log("[Voces] Guion exportado: " + CsvPath + " (" + lines.Count + " líneas de " + string.Join(", ", PrototypeCharacters) + ", " + pending + " pendientes).");
+            Debug.Log("[Voces] Guion exportado: " + CsvPath + " (" + lines.Count + " líneas de " + string.Join(", ", PrototypeCharacters) + ", " + pending + " pendientes; " + legacy.Count + " IDs del flujo antiguo excluidos).");
+        }
+
+        /// <summary>
+        /// Comprueba el estado de las voces sin modificar nada: por personaje, cuántas de las líneas del guion tienen su OGG y cuántas están
+        /// enlazadas en la VoiceLibrary (con clip y envolvente); y avisa de archivos que no son OGG, que no coinciden con ningún ID,
+        /// duplicados, demasiado cortos/largos o con audio sin reconstruir. Devuelve el informe (también va a la consola).
+        /// </summary>
+        [MenuItem("CrisisVR/Voces/Verificar voces")]
+        public static string Verify()
+        {
+            var legacy = LegacyLineIds();
+            var lines = ReadLines(PrototypeCharacters).Where(l => !legacy.Contains(l.id)).ToList();
+            var all = ReadLines(null);
+            var lib = EnsureLibrary();
+
+            var inLibrary = new Dictionary<string, bool>(StringComparer.Ordinal); // ID -> tiene clip y envolvente
+            var entries = new SerializedObject(lib).FindProperty("entries");
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                var e = entries.GetArrayElementAtIndex(i);
+                inLibrary[e.FindPropertyRelative("lineId").stringValue] =
+                    e.FindPropertyRelative("clip").objectReferenceValue != null && e.FindPropertyRelative("envelope").arraySize > 1;
+            }
+
+            var problems = new List<string>();
+            var fileFor = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { VoicesFolder }))
+            {
+                var assetPath = AssetDatabase.GUIDToAssetPath(guid);
+                if (!assetPath.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase)) problems.Add("No es OGG: " + assetPath);
+                var match = Match(all, Path.GetFileNameWithoutExtension(assetPath));
+                if (match == null) { problems.Add("No coincide con ningún ID de Yarn: " + assetPath); continue; }
+                if (fileFor.TryGetValue(match.Value.id, out var other)) { problems.Add("Duplicado para " + match.Value.id + ": " + other + " y " + assetPath); continue; }
+                fileFor[match.Value.id] = assetPath;
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(assetPath);
+                if (clip != null && clip.length < .3f) problems.Add("Audio muy corto (<0,3 s): " + assetPath);
+                if (clip != null && clip.length > 30f) problems.Add("Audio muy largo (>30 s): " + assetPath);
+                if (!inLibrary.TryGetValue(match.Value.id, out var linked) || !linked)
+                    problems.Add("Con archivo pero sin enlazar en la VoiceLibrary (ejecuta Reconstruir VoiceLibrary): " + assetPath);
+            }
+
+            var report = new StringBuilder("[Voces] Verificación: " + fileFor.Count + "/" + lines.Count + " líneas con archivo, " + inLibrary.Count(kv => kv.Value) + " enlazadas en la VoiceLibrary.");
+            foreach (var who in PrototypeCharacters)
+            {
+                var mine = lines.Where(l => string.Equals(l.character, who, StringComparison.OrdinalIgnoreCase)).ToList();
+                report.Append(" | " + who + ": archivos " + mine.Count(l => fileFor.ContainsKey(l.id)) + "/" + mine.Count +
+                              ", biblioteca " + mine.Count(l => inLibrary.TryGetValue(l.id, out var ok) && ok) + "/" + mine.Count);
+            }
+            var missing = lines.Where(l => !fileFor.ContainsKey(l.id)).Select(l => FileSafe(l.character) + "_" + l.key + ".ogg").ToList();
+            if (missing.Count > 0) report.Append("\nPendientes (" + missing.Count + "): " + string.Join(", ", missing));
+            foreach (var p in problems) report.Append("\nAVISO: " + p);
+            Debug.Log(report.ToString());
+            return report.ToString();
         }
 
         static string Csv(string s) { return "\"" + (s ?? "").Replace("\"", "\"\"").Replace("\r", " ").Replace("\n", " ") + "\""; }
+
+        // Nombre de archivo sin tildes (Lucia_02a025c.ogg): evita problemas de codificación al generar y copiar los audios.
+        // Rebuild empareja por el ID final del nombre, así que no depende de esto.
+        static string FileSafe(string s)
+        {
+            var sb = new StringBuilder();
+            foreach (var c in (s ?? "").Normalize(NormalizationForm.FormD))
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) sb.Append(c);
+            return sb.ToString().Normalize(NormalizationForm.FormC).Replace(' ', '_');
+        }
 
         [MenuItem("CrisisVR/Voces/Reconstruir VoiceLibrary")]
         public static void Rebuild()

@@ -35,6 +35,9 @@ namespace CrisisVR
         public string CharacterName => characterName;
         public bool IsBusy => playing;
 
+        /// <summary>Asigna el nombre del personaje cuando el componente se crea por código (los participantes de la videollamada del Acto 3).</summary>
+        public void Configure(string name) { characterName = name ?? ""; }
+
         /// <summary>true mientras suena un clip con envolvente: la boca debe seguir la amplitud en vez del ritmo procedural.</summary>
         public bool IsGuided => playing && envelope != null && source != null && source.isPlaying;
 

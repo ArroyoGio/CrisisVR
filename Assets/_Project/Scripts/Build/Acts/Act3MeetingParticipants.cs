@@ -78,6 +78,7 @@ namespace CrisisVR
         static readonly Color Skin2 = new Color(.65f, .45f, .34f);
 
         readonly PView[] views = new PView[3];
+        readonly CharacterVoice[] voices = new CharacterVoice[3];
         Renderer tuChip;
         TextMeshPro tuLabel;
         float tuLit;
@@ -214,6 +215,14 @@ namespace CrisisVR
             var tile = new GameObject("Recuadro " + Participants[i]).transform;
             tile.SetParent(parent, false);
             float x = v.x;
+
+            // Voz IA del participante: no es un personaje 3D, así que suena desde su recuadro en la laptop. Cuelga de la raíz de la
+            // llamada (no del recuadro) para seguir activa aunque el recuadro aún no haya aparecido; al terminar la llamada se corta sola.
+            var voiceGo = new GameObject("Voz " + Participants[i]);
+            voiceGo.transform.SetParent(parent, false);
+            voiceGo.transform.localPosition = new Vector3(x, 0f, Z(0));
+            voices[i] = voiceGo.AddComponent<CharacterVoice>();
+            voices[i].Configure(Participants[i]);
 
             var border = MakeQuad("Borde (habla)", tile, x, -.004f, .101f, .117f, Z(1), accent);
             border.gameObject.SetActive(false);
@@ -369,7 +378,11 @@ namespace CrisisVR
                 v.browR.localRotation = Quaternion.Euler(0f, 0f, -v.brow);
 
                 // Boca: se abre y cierra al hablar.
-                float openTarget = speaking ? .2f + .8f * Mathf.PerlinNoise(animTime * 9f + i * 13f, .37f) : 0f;
+                // Con voz IA la boca sigue la amplitud del audio; sin audio, el habla procedural de siempre.
+                var tileVoice = voices[i];
+                float openTarget = !speaking ? 0f
+                    : tileVoice != null && tileVoice.IsGuided ? Mathf.Clamp01(.05f + tileVoice.Level)
+                    : .2f + .8f * Mathf.PerlinNoise(animTime * 9f + i * 13f, .37f);
                 v.open = Mathf.Lerp(v.open, openTarget, Mathf.Min(1f, dt * 20f));
                 FillMouth(v);
                 v.mouth.SetVertices(v.mouthV);
