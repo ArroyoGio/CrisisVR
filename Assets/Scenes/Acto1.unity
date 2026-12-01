@@ -2112,6 +2112,7 @@ GameObject:
   - component: {fileID: 44794046}
   - component: {fileID: 44794047}
   - component: {fileID: 44794048}
+  - component: {fileID: 44794049}
   m_Layer: 0
   m_Name: Alumno_04
   m_TagString: Untagged
@@ -2187,6 +2188,29 @@ MonoBehaviour:
   crossFade: 0.25
   offsetBlendSeconds: 0.6
   autoBlink: 1
+--- !u!136 &44794049
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 44794044}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.32
+  m_Height: 1.818364
+  m_Direction: 1
+  m_Center: {x: 0.03217866, y: 0.8830846, z: 0.2474828}
 --- !u!1 &48197510
 GameObject:
   m_ObjectHideFlags: 0
@@ -12222,6 +12246,29 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!136 &190411079
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 190411073}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.25836393
+  m_Height: 1.8728881
+  m_Direction: 1
+  m_Center: {x: 0.0025445512, y: 0.9145375, z: 0.0011369239}
 --- !u!1 &190478082
 GameObject:
   m_ObjectHideFlags: 0
@@ -15234,6 +15281,7 @@ GameObject:
   - component: {fileID: 246290818}
   - component: {fileID: 246290819}
   - component: {fileID: 246290820}
+  - component: {fileID: 246290821}
   m_Layer: 0
   m_Name: Alumno_09
   m_TagString: Untagged
@@ -15309,6 +15357,29 @@ MonoBehaviour:
   crossFade: 0.25
   offsetBlendSeconds: 0.6
   autoBlink: 1
+--- !u!136 &246290821
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 246290816}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.32
+  m_Height: 1.7552396
+  m_Direction: 1
+  m_Center: {x: -0.007985415, y: 0.8508166, z: 0.29445568}
 --- !u!1 &246393279
 GameObject:
   m_ObjectHideFlags: 0
@@ -22514,6 +22585,7 @@ GameObject:
   - component: {fileID: 384743100}
   - component: {fileID: 384743101}
   - component: {fileID: 384743102}
+  - component: {fileID: 384743103}
   m_Layer: 0
   m_Name: Alumno_11
   m_TagString: Untagged
@@ -22589,6 +22661,29 @@ MonoBehaviour:
   crossFade: 0.25
   offsetBlendSeconds: 0.6
   autoBlink: 1
+--- !u!136 &384743103
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 384743098}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.29352307
+  m_Height: 1.7490929
+  m_Direction: 1
+  m_Center: {x: -0.008645968, y: 0.84944326, z: 0.22205494}
 --- !u!1 &388845488
 GameObject:
   m_ObjectHideFlags: 0
@@ -24654,6 +24749,7 @@ GameObject:
   - component: {fileID: 428794928}
   - component: {fileID: 428794929}
   - component: {fileID: 428794930}
+  - component: {fileID: 428794931}
   m_Layer: 0
   m_Name: Alumno_01
   m_TagString: Untagged
@@ -24729,6 +24825,29 @@ MonoBehaviour:
   crossFade: 0.25
   offsetBlendSeconds: 0.6
   autoBlink: 1
+--- !u!136 &428794931
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 428794926}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.2860946
+  m_Height: 1.6877303
+  m_Direction: 1
+  m_Center: {x: -0.0030773706, y: 0.8180929, z: 0.21884742}
 --- !u!1 &429281384
 GameObject:
   m_ObjectHideFlags: 0
@@ -34306,6 +34425,7 @@ GameObject:
   - component: {fileID: 593660095}
   - component: {fileID: 593660096}
   - component: {fileID: 593660097}
+  - component: {fileID: 593660098}
   m_Layer: 0
   m_Name: Alumno_13
   m_TagString: Untagged
@@ -34381,6 +34501,29 @@ MonoBehaviour:
   crossFade: 0.25
   offsetBlendSeconds: 0.6
   autoBlink: 1
+--- !u!136 &593660098
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 593660093}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.30451584
+  m_Height: 1.6877306
+  m_Direction: 1
+  m_Center: {x: -0.030225258, y: 0.818093, z: 0.22549996}
 --- !u!1 &594283821
 GameObject:
   m_ObjectHideFlags: 0
@@ -35637,6 +35780,7 @@ GameObject:
   - component: {fileID: 601869442}
   - component: {fileID: 601869443}
   - component: {fileID: 601869444}
+  - component: {fileID: 601869445}
   m_Layer: 0
   m_Name: Alumno_06
   m_TagString: Untagged
@@ -35712,6 +35856,29 @@ MonoBehaviour:
   crossFade: 0.25
   offsetBlendSeconds: 0.6
   autoBlink: 1
+--- !u!136 &601869445
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 601869440}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.298204
+  m_Height: 1.620221
+  m_Direction: 1
+  m_Center: {x: -0.025611121, y: 0.7853691, z: 0.21501619}
 --- !u!1 &602297204
 GameObject:
   m_ObjectHideFlags: 0
@@ -39212,6 +39379,7 @@ GameObject:
   - component: {fileID: 686344063}
   - component: {fileID: 686344064}
   - component: {fileID: 686344065}
+  - component: {fileID: 686344066}
   m_Layer: 0
   m_Name: Alumno_05
   m_TagString: Untagged
@@ -39287,6 +39455,29 @@ MonoBehaviour:
   crossFade: 0.25
   offsetBlendSeconds: 0.6
   autoBlink: 1
+--- !u!136 &686344066
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 686344061}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.30615887
+  m_Height: 1.6877306
+  m_Direction: 1
+  m_Center: {x: -0.025616754, y: 0.818093, z: 0.22581391}
 --- !u!1 &689953358
 GameObject:
   m_ObjectHideFlags: 0
@@ -43835,6 +44026,7 @@ GameObject:
   - component: {fileID: 800222909}
   - component: {fileID: 800222910}
   - component: {fileID: 800222911}
+  - component: {fileID: 800222912}
   m_Layer: 0
   m_Name: Alumno_03
   m_TagString: Untagged
@@ -43910,6 +44102,29 @@ MonoBehaviour:
   crossFade: 0.25
   offsetBlendSeconds: 0.6
   autoBlink: 1
+--- !u!136 &800222912
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 800222907}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.28109002
+  m_Height: 1.6370986
+  m_Direction: 1
+  m_Center: {x: -0.0033970852, y: 0.79355013, z: 0.21066944}
 --- !u!1 &802495584
 GameObject:
   m_ObjectHideFlags: 0
@@ -47412,6 +47627,7 @@ GameObject:
   - component: {fileID: 841028313}
   - component: {fileID: 841028314}
   - component: {fileID: 841028315}
+  - component: {fileID: 841028316}
   m_Layer: 0
   m_Name: Alumno_08
   m_TagString: Untagged
@@ -47487,6 +47703,29 @@ MonoBehaviour:
   crossFade: 0.25
   offsetBlendSeconds: 0.6
   autoBlink: 1
+--- !u!136 &841028316
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 841028311}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.3101569
+  m_Height: 1.6033438
+  m_Direction: 1
+  m_Center: {x: 0.03220851, y: 0.77718824, z: 0.22705373}
 --- !u!1 &841710503
 GameObject:
   m_ObjectHideFlags: 0
@@ -52893,6 +53132,7 @@ GameObject:
   - component: {fileID: 914020379}
   - component: {fileID: 914020380}
   - component: {fileID: 914020381}
+  - component: {fileID: 914020382}
   m_Layer: 0
   m_Name: Alumno_12
   m_TagString: Untagged
@@ -52968,6 +53208,29 @@ MonoBehaviour:
   crossFade: 0.25
   offsetBlendSeconds: 0.6
   autoBlink: 1
+--- !u!136 &914020382
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914020377}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.30979514
+  m_Height: 1.6539758
+  m_Direction: 1
+  m_Center: {x: -0.032657612, y: 0.80173105, z: 0.22719862}
 --- !u!1 &914628941
 GameObject:
   m_ObjectHideFlags: 0
@@ -57376,7 +57639,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2958262985454349539, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 171.62001
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2958262985454349548, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: useFadeEffect
@@ -57420,27 +57683,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2958262986520364887, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2958262986520364887, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2958262986520364887, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 1440
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2958262986520364887, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 53.63
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2958262986520364887, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 760
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2958262986520364887, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -112.80501
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2958262986520364888, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_fontSize
@@ -57464,27 +57727,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2958262987206614837, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2958262987206614837, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2958262987206614837, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 1440
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2958262987206614837, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 37.99
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2958262987206614837, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 760
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2958262987206614837, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -42.995003
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2958262987206614838, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_fontSize
@@ -57556,31 +57819,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8020628925107869966, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 105.759995
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8020628925673895293, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8020628925673895293, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8020628925673895293, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 1440
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8020628925673895293, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 49.76
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8020628925673895293, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 760
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8020628925673895293, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -48.879997
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8150228081625468094, guid: 52571f68872914e24837210513edea1d, type: 3}
       propertyPath: m_Camera
@@ -71994,6 +72257,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1568791979062649068, guid: e03169bc5931d0540b7dfa0cf21a70e6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 190411076}
+    - targetCorrespondingSourceObject: {fileID: 1568791979062649068, guid: e03169bc5931d0540b7dfa0cf21a70e6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 190411079}
   m_SourcePrefab: {fileID: 100100000, guid: e03169bc5931d0540b7dfa0cf21a70e6, type: 3}
 --- !u!114 &1246673449 stripped
 MonoBehaviour:
@@ -72164,6 +72430,7 @@ GameObject:
   - component: {fileID: 1251102698}
   - component: {fileID: 1251102699}
   - component: {fileID: 1251102700}
+  - component: {fileID: 1251102701}
   m_Layer: 0
   m_Name: Alumno_10
   m_TagString: Untagged
@@ -72239,6 +72506,29 @@ MonoBehaviour:
   crossFade: 0.25
   offsetBlendSeconds: 0.6
   autoBlink: 1
+--- !u!136 &1251102701
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1251102696}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.29565883
+  m_Height: 1.6877306
+  m_Direction: 1
+  m_Center: {x: -0.014068097, y: 0.818093, z: 0.22007445}
 --- !u!1 &1253313666
 GameObject:
   m_ObjectHideFlags: 0
@@ -86603,6 +86893,7 @@ GameObject:
   - component: {fileID: 1504324972}
   - component: {fileID: 1504324973}
   - component: {fileID: 1504324974}
+  - component: {fileID: 1504324975}
   m_Layer: 0
   m_Name: Alumno_14
   m_TagString: Untagged
@@ -86678,6 +86969,29 @@ MonoBehaviour:
   crossFade: 0.25
   offsetBlendSeconds: 0.6
   autoBlink: 1
+--- !u!136 &1504324975
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1504324970}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.32
+  m_Height: 1.6708531
+  m_Direction: 1
+  m_Center: {x: -0.019422527, y: 0.809912, z: 0.28001624}
 --- !u!1 &1505986478
 GameObject:
   m_ObjectHideFlags: 0
@@ -103669,6 +103983,7 @@ GameObject:
   - component: {fileID: 1862366940}
   - component: {fileID: 1862366942}
   - component: {fileID: 1862366941}
+  - component: {fileID: 1862366943}
   m_Layer: 0
   m_Name: Alumno_02
   m_TagString: Untagged
@@ -103859,6 +104174,29 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!136 &1862366943
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1862366936}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.32
+  m_Height: 1.7383621
+  m_Direction: 1
+  m_Center: {x: -0.033140577, y: 0.8426356, z: 0.25167644}
 --- !u!1 &1863653220
 GameObject:
   m_ObjectHideFlags: 0
@@ -104269,6 +104607,7 @@ GameObject:
   - component: {fileID: 1870301621}
   - component: {fileID: 1870301623}
   - component: {fileID: 1870301622}
+  - component: {fileID: 1870301624}
   m_Layer: 0
   m_Name: Miguel
   m_TagString: Untagged
@@ -104561,6 +104900,29 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!136 &1870301624
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1870301614}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.27251664
+  m_Height: 1.8764899
+  m_Direction: 1
+  m_Center: {x: 0.007856734, y: 0.9126616, z: 0.010833348}
 --- !u!1 &1873810726
 GameObject:
   m_ObjectHideFlags: 0
@@ -111198,6 +111560,7 @@ GameObject:
   - component: {fileID: 2008087061}
   - component: {fileID: 2008087062}
   - component: {fileID: 2008087063}
+  - component: {fileID: 2008087064}
   m_Layer: 0
   m_Name: Alumno_07
   m_TagString: Untagged
@@ -111273,6 +111636,29 @@ MonoBehaviour:
   crossFade: 0.25
   offsetBlendSeconds: 0.6
   autoBlink: 1
+--- !u!136 &2008087064
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2008087059}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.3109618
+  m_Height: 1.7657254
+  m_Direction: 1
+  m_Center: {x: 0.026149455, y: 0.8574966, z: 0.2320552}
 --- !u!1 &2008435145
 GameObject:
   m_ObjectHideFlags: 0

@@ -208,3 +208,21 @@
 - Archivos modificados por esta tarea: el prefab XR Origin base, `Docs/DECISIONES.md` y `Docs/PROGRESS.md`.
 - Pendiente: validar la locomoción y la interacción de los mandos en Play Mode y en Meta Quest 3.
 - Estado: **SIN VERIFICAR**. Uso de IA: Codex (GPT-6) cambió la configuración del rig con Unity Editor.
+
+## 2026-12-01 — Rayos rectos en los mandos
+
+- Agente: Codex (GPT-6).
+- Se configuraron en `StraightLine` los dos `XRRayInteractor` del rig base y el prefab `Assets/Samples/XR Interaction Toolkit/3.5.1/Starter Assets/Prefabs/Interactors/Teleport Interactor.prefab`. La trayectoria interactiva de `Near-Far Interactor` ya usa un único segmento lineal.
+- Comprobación en Editor: `Acto1.unity` conserva ambos rayos de teletransporte inactivos y sin acciones asignadas; los componentes del rig base indican `StraightLine`. No se ejecutaron pruebas ni se probó en Quest.
+- Archivos modificados por esta tarea: los dos prefabs XRI, `Docs/DECISIONES.md` y `Docs/PROGRESS.md`.
+- Pendiente: volver a generar/instalar el build y confirmar en Meta Quest 3 la dirección del rayo desde cada mando.
+- Estado: **SIN VERIFICAR**. Uso de IA: Codex (GPT-6) ajustó la trayectoria en los prefabs desde Unity Editor.
+
+## 2026-12-01 — Colisiones de alumnos y docentes
+
+- Agente: Codex (GPT-6).
+- En `Assets/Scenes/Acto1.unity` se añadieron cápsulas físicas no trigger a 14 alumnos, Miguel y el placeholder de Rodrigo (16 personajes en total). El centro y la altura se ajustan a los límites de los modelos; radio entre 0,26 y 0,32 m. La escena se guardó desde Unity Editor.
+- Comprobación: el `XR Origin` tiene `CharacterController`; todos los 16 personajes ahora tienen `CapsuleCollider` en su raíz. No se ejecutó Play Mode ni se probó en Quest.
+- Archivos modificados por esta tarea: `Assets/Scenes/Acto1.unity`, `Docs/DECISIONES.md` y `Docs/PROGRESS.md`.
+- Pendiente: probar en Play Mode y Quest 3 que el jugador no atraviese a las personas y que las cápsulas no bloqueen rutas o interacciones.
+- Estado: **SIN VERIFICAR**. Uso de IA: Codex (GPT-6) ajustó los colliders desde Unity Editor.
