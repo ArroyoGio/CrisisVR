@@ -23,6 +23,9 @@ namespace CrisisVR
         [SerializeField] bool fallbackTo2D = true;
         [SerializeField, Range(0f, 1f)] float fallbackVolume = 1f;
 
+        /// <summary>Biblioteca de voces en uso. También la consultan las frases de C# (llamadas de Miguel en Act1ProjectReturn).</summary>
+        public VoiceLibrary Library => library;
+
         AudioSource fallback;
         CharacterVoice active;
 

@@ -59,7 +59,7 @@ namespace CrisisVR
         Camera cam;
         float nextCamSearch;
         bool preludeStarted, preludeDone, playerTurnStarted, playerAtDesk, playerBackAtSeat, continuationStarted;
-        int callsInProgress;
+        int callsInProgress, callVoicesPlayed;
 
         public string PlayerCallNode => playerCallNode;
         public bool PreludeDone => preludeDone;
@@ -68,6 +68,10 @@ namespace CrisisVR
         public bool PlayerBackAtSeat => playerBackAtSeat;
         // True mientras Miguel atiende a un alumno (se levanta, camina, recibe y regresa). Act1Flow espera a que termine antes de la transición al Acto 2.
         public bool IsCallingStudent => callsInProgress > 0;
+        /// <summary>ID («llamada:fRcC») de la última llamada que sonó con la voz de Miguel; vacío si ninguna tenía audio.</summary>
+        public string LastCallVoiceId { get; private set; } = string.Empty;
+        /// <summary>Cuántas llamadas por carpeta han sonado con audio.</summary>
+        public int CallVoicesPlayed => callVoicesPlayed;
 
         void Awake()
         {
@@ -187,7 +191,7 @@ namespace CrisisVR
         IEnumerator CallStudent(Act1StudentReturnMotion s)
         {
             callsInProgress++;
-            yield return StartCoroutine(Say("Fila " + s.Row + ", carpeta " + s.Column + ". Adelante, por favor."));
+            yield return StartCoroutine(AnnounceCall(s.Row, s.Column));
 
             // Sentado en su escritorio, el alumno se para delante de él; de pie, a receiveDistance de Miguel.
             bool atDesk = deskRoutine != null && deskRoutine.IsSeated && deskReceivePoint != null;
@@ -236,11 +240,18 @@ namespace CrisisVR
             if (professorMotion != null) professorMotion.SetSpeaking(value);
         }
 
-        IEnumerator Say(string text)
+        /// <summary>Llamada por carpeta: mismo rótulo y misma duración de siempre, más la voz de Miguel si su audio ya está en la VoiceLibrary.</summary>
+        public IEnumerator AnnounceCall(int row, int column)
+        {
+            return Say(StudentCallLines.Text(row, column), row, column);
+        }
+
+        IEnumerator Say(string text, int row = 0, int column = 0)
         {
             EnsureCaption();
             caption.text = text;
             SetSpeaking(true);
+            if (row > 0 && column > 0) PlayCallVoice(row, column);
             for (float t = 0f; t < callSeconds; t += Time.deltaTime)
             {
                 captionAlpha = Mathf.Clamp01(Mathf.Min(t / .25f, (callSeconds - t) / .35f));
@@ -250,6 +261,23 @@ namespace CrisisVR
             captionAlpha = 0f;
             caption.alpha = 0f;
             SetSpeaking(false);
+        }
+
+        // Voz de Miguel para la llamada (ID «llamada:fRcC» en la misma VoiceLibrary que usa el DialogueRunner). Sin audio no hace nada
+        // y queda el rótulo con el habla procedural de siempre. No cambia ni los tiempos ni el recorrido de la llamada.
+        void PlayCallVoice(int row, int column)
+        {
+            var presenter = FindAnyObjectByType<VoiceLinePresenter>(FindObjectsInactive.Include);
+            var voiceLibrary = presenter != null ? presenter.Library : null;
+            if (voiceLibrary == null) return;
+            string id = StudentCallLines.Id(row, column);
+            if (!voiceLibrary.TryGet(id, out AudioClip clip, out float[] envelope)) return;
+            var voice = CharacterVoice.Find(StudentCallLines.Speaker);
+            if (voice == null) voice = GetComponent<CharacterVoice>();
+            if (voice == null) return;
+            voice.Play(clip, envelope);
+            LastCallVoiceId = id;
+            callVoicesPlayed++;
         }
 
         void EnsureCaption()

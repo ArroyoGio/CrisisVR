@@ -67,7 +67,19 @@ namespace CrisisVR.Editor
                     text = m.Groups[2].Value.Trim()
                 });
             }
-            return result;
+            // Llamadas de Miguel a las carpetas de la pizarra (frases de C#, no de Yarn): ID «llamada:fRcC», archivo Miguel_llamada_fRcC.ogg.
+            if (onlyCharacters == null || onlyCharacters.Contains(CrisisVR.StudentCallLines.Speaker, StringComparer.OrdinalIgnoreCase))
+            {
+                foreach (var (row, column) in CrisisVR.StudentCallLines.Known)
+                    result.Add(new Line
+                    {
+                        id = CrisisVR.StudentCallLines.Id(row, column),
+                        key = CrisisVR.StudentCallLines.Key(row, column),
+                        character = CrisisVR.StudentCallLines.Speaker,
+                        text = CrisisVR.StudentCallLines.Text(row, column)
+                    });
+            }
+            return result;return result;
         }
 
         public static VoiceLibrary EnsureLibrary()
@@ -243,16 +255,19 @@ namespace CrisisVR.Editor
             var importer = AssetImporter.GetAtPath(path) as AudioImporter;
             if (importer == null) return Compute(clip);
             var original = importer.defaultSampleSettings;
+            bool originalBackground = importer.loadInBackground;
             if (original.loadType == AudioClipLoadType.DecompressOnLoad) return Compute(clip);
 
             var temp = original;
             temp.loadType = AudioClipLoadType.DecompressOnLoad;
             importer.defaultSampleSettings = temp;
+            importer.loadInBackground = false; // con carga en segundo plano el clip queda en «Loading» y GetData falla
             importer.SaveAndReimport();
             try { return Compute(AssetDatabase.LoadAssetAtPath<AudioClip>(path)); }
             finally
             {
                 importer.defaultSampleSettings = original;
+                importer.loadInBackground = originalBackground;
                 importer.SaveAndReimport();
             }
         }
