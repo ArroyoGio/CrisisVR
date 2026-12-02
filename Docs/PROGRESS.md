@@ -236,3 +236,28 @@
 - Archivo modificado: `Assets/_Project/Scripts/Flow/PauseMenu.cs`.
 - Pendiente: recuperar el Editor, generar e instalar la APK y confirmar en Meta Quest 3 si la pausa queda visible al regresar del menú del sistema.
 - Estado: **COMPILA**; APK e input en Quest **SIN VERIFICAR**. Uso de IA: Codex (GPT-6) corrigió la lectura del input XR.
+
+## 2026-12-02 — Rayos rectos en MainMenu
+
+- Agente: Codex (GPT-6).
+- En `Assets/Scenes/MainMenu.unity`, los `CurveVisualController` de ambos mandos ahora desactivan el curvado en todos sus estados (sin objetivo, hover, selección y botones UI). Se guardaron overrides en la escena; no se modificó el prefab compartido.
+- Verificado en Unity Editor: los dos mandos reportan `smoothlyCurveLine = false` para los cinco estados. No se ejecutó una prueba en Quest ni se generó una nueva APK.
+- Estado: **SIN VERIFICAR** en visor. Uso de IA: Codex (GPT-6) ajustó los rayos en MainMenu.
+
+## 2026-12-02 — Rayos rectos en Acto 1
+
+- Agente: Codex (GPT-6).
+- En `Assets/Scenes/Acto1.unity`, se añadieron overrides para quitar la curvatura de los dos `CurveVisualController` en todos sus estados de interacción. No se modificó el prefab compartido.
+- Verificado en Unity Editor: ambos mandos reportan `smoothlyCurveLine = false` para apuntado, hover, selección y UI. No se generó una APK nueva ni se probó en Quest.
+- Estado: **SIN VERIFICAR** en visor. Uso de IA: Codex (GPT-6) ajustó los rayos en Acto 1.
+
+## 2026-12-02 — Corrección del rebote visual al caminar (T-29)
+
+- Agente: Codex (GPT-6).
+- En Acto 1, `Main Camera` tenía `TrackedPoseDriver` activo y `XRTrackedPoseBridge` también escribía su pose de cabeza desde `UnityEngine.XR` en `LateUpdate` y `onBeforeRender`. Se ajustó el puente para no sobrescribir la cámara cuando ese driver está habilitado; el respaldo sigue aplicándose si el driver no existe o está deshabilitado, y las poses de ambos mandos se conservan.
+- La doble escritura es una causa probable del movimiento visual irregular; no se pudo reproducir ni confirmar el síntoma con un visor conectado.
+- Corrección revertida a solicitud de la usuaria: al impedir que el puente escribiera la pose de cabeza, el seguimiento dejó de responder y la escala percibida se vio incorrecta. `XRTrackedPoseBridge` vuelve a aplicar la pose de cabeza como antes.
+- La hipótesis de doble escritura de pose se revirtió: la cámara dejó de seguir la cabeza y la escala percibida se vio incorrecta. `XRTrackedPoseBridge` quedó sin cambios.
+- Se probó reducir `CharacterController.skinWidth` de 0.08 m a 0.01 m, pero tras el reporte de que no se podía desplazar con los sticks se restauró a 0.08 m. Ese ajuste no permanece en la escena.
+- Durante el Play Mode compartido, el rig avanzó con `DynamicMoveProvider` habilitado, pero su Y osciló entre 0.02 y 0.07 m con `CharacterController.isGrounded=true`. Se desactivó solo en Acto 1 `PlayerGroundLock.lockToStartFloor`, que devolvía el rig al nivel inicial; se conservaron `stepOffset=0.05 m`, el seguimiento de cabeza y el movimiento por sticks.
+- La usuaria confirmó que ahora camina bien y sin rebote en Play Mode. No se ejecutaron pruebas automatizadas ni se verificó en Meta Quest 3; estado formal **SIN VERIFICAR** según §4. Uso de IA: Codex (GPT-6) diagnosticó y ajustó la salvaguarda vertical en la escena.
