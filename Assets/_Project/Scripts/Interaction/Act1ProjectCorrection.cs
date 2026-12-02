@@ -22,7 +22,7 @@ namespace CrisisVR
         const string PanelTitle = "Corrección del proyecto";
         const string PanelSubtitle = "Observaciones del profesor";
         const string ProjectName = "Proyecto final";
-        const string PresentLabel = "Presentar proyecto";
+        const string PresentLabel = "PRESENTAR PROYECTO";
         const string StatusPending = "Completa los dos apartados ({0} de 2).";
         const string StatusReady = "Listo. Puedes cambiar tus respuestas.";
         const string StatusDone = "Proyecto presentado.";
@@ -59,7 +59,11 @@ namespace CrisisVR
         static readonly Color ChipHover = new Color(.42f, .76f, .95f);
         static readonly Color ChipSelected = new Color(.08f, .47f, .32f);
         static readonly Color ChipDisabled = new Color(.30f, .33f, .37f);
-        static readonly Color PresentIdle = new Color(.10f, .55f, .36f);
+        // Botón principal de la corrección: verde brillante con borde blanco y texto oscuro (distinto del verde oscuro de las opciones elegidas).
+        static readonly Color PresentIdle = new Color(.22f, .92f, .42f);
+        static readonly Color PresentPulse = new Color(.55f, 1f, .62f);
+        static readonly Color PresentHover = new Color(.92f, 1f, .94f);
+        static readonly Color PresentBorder = Color.white;
         static readonly Color PageColor = new Color(.93f, .94f, .95f);
         static readonly Color PageText = new Color(.10f, .14f, .20f);
         static readonly Color SkeletonDone = new Color(.78f, .83f, .87f);
@@ -74,7 +78,8 @@ namespace CrisisVR
         // llegan más adelante para que el rayo los alcance antes y nunca agarre la tapa por error.
         const float ColliderDepth = .012f;
         const float ColliderOffset = -.004f;
-        const float InterfaceScale = 1.5f;
+        const float Sy = Act1LaptopScreenFit.LayoutStretch;
+            const float FontBoost = 1.15f;
 
         sealed class PanelButton
         {
@@ -82,6 +87,9 @@ namespace CrisisVR
             public Renderer background;
             public TextMeshPro label;
             public Color idle;
+            public Color hover = ChipHover;
+            public Color textIdle = TextMain;
+            public Color textHover = TextDark;
             public bool hovered;
             public bool selected;
             public bool disabled;
@@ -156,7 +164,7 @@ namespace CrisisVR
             if (panel != null) panel.SetActive(false);
         }
 
-        void Update()
+void Update()
         {
             if (!built) return;
 
@@ -167,12 +175,22 @@ namespace CrisisVR
             if (show != panel.activeSelf) panel.SetActive(show);
             if (!show) return;
 
+            if (presentButton.root.activeSelf) PulsePresent();
+
             if (!presented) panelSeconds += Time.deltaTime;
             if (!openedLogged)
             {
                 openedLogged = true;
                 Log("ACTO1_CORRECCION_ABIERTA", "t=" + Seconds(windowSeconds));
             }
+        }
+
+        // Pulso suave del botón «Presentar proyecto» (solo visual; no cambia colliders ni el flujo).
+        void PulsePresent()
+        {
+            if (presented || presentButton.hovered) return;
+            float t = .5f + .5f * Mathf.Sin(Time.unscaledTime * 4f);
+            Paint(presentButton.background, Color.Lerp(PresentIdle, PresentPulse, t));
         }
 
         void LateUpdate()
@@ -255,11 +273,11 @@ namespace CrisisVR
             presentButton.root.SetActive(Complete && !presented);
         }
 
-        void Apply(PanelButton b)
+void Apply(PanelButton b)
         {
-            Color fill = b.disabled ? ChipDisabled : b.hovered ? ChipHover : b.selected ? ChipSelected : b.idle;
+            Color fill = b.disabled ? ChipDisabled : b.hovered ? b.hover : b.selected ? ChipSelected : b.idle;
             Paint(b.background, fill);
-            b.label.color = b.hovered && !b.disabled ? TextDark : b.disabled ? TextMuted : TextMain;
+            b.label.color = b.disabled ? TextMuted : b.hovered ? b.textHover : b.textIdle;
         }
 
         void Paint(Renderer target, Color color)
@@ -285,14 +303,14 @@ namespace CrisisVR
 
             panel = new GameObject("Panel");
             panel.transform.SetParent(transform, false);
-            panel.transform.localScale = new Vector3(InterfaceScale, InterfaceScale, 1f);
+            Act1LaptopScreenFit.Apply(panel.transform);
 
             // Placa que cubre el Overlay existente y que, con su collider, evita que el rayo agarre la tapa entre botones.
             var plate = new GameObject("Fondo_Panel").transform;
             plate.SetParent(panel.transform, false);
             MakeQuad("Placa", plate, 0f, 0f, .32f, .20f, ZPlate, PlateColor);
             var plateCollider = plate.gameObject.AddComponent<BoxCollider>();
-            plateCollider.size = new Vector3(.32f, .20f, .008f);
+            plateCollider.size = new Vector3(.32f, .20f * Sy, .008f);
             plateCollider.center = new Vector3(0f, 0f, ZPlate - .004f);
             plate.gameObject.AddComponent<XRSimpleInteractable>();
 
@@ -302,11 +320,17 @@ namespace CrisisVR
             MakeText("Subtitulo", panel.transform, PanelSubtitle, .072f, TextMuted, TextAlignmentOptions.Right, .0760f, .084f, .150f, .014f, FontStyles.Normal, false);
 
             BuildProjectPage();
-            for (int a = 0; a < 2; a++) BuildApartado(a, a == 0 ? .038f : -.036f);
+            for (int a = 0; a < 2; a++) BuildApartado(a, a == 0 ? .042f : -.026f);
 
             // Pie: estado y «Presentar proyecto».
-            status = MakeText("Estado", panel.transform, "", .085f, TextMuted, TextAlignmentOptions.Left, -.0535f, -.083f, .197f, .014f, FontStyles.Normal, false);
-            presentButton = MakeButton("Presentar", panel.transform, .0995f, -.083f, .105f, .016f, PresentLabel, .095f, PresentIdle, OnPresent);
+            status = MakeText("Estado", panel.transform, "", .085f, TextMuted, TextAlignmentOptions.Left, -.082f, -.0780f, .140f, .012f, FontStyles.Normal, false);
+            presentButton = MakeButton("Presentar", panel.transform, .080f, -.0715f, .150f, .020f, PresentLabel, .120f, PresentIdle, OnPresent, .006f);
+            presentButton.hover = PresentHover;
+            presentButton.textIdle = TextDark;
+            presentButton.textHover = TextDark;
+            Apply(presentButton);
+            // Borde blanco detrás del botón (más profundo que su fondo) para que destaque sobre la placa oscura.
+            MakeQuad("Borde", presentButton.root.transform, 0f, 0f, .154f, .023f, ZItem + .0004f, PresentBorder);
 
             built = true;
             Refresh();
@@ -317,7 +341,7 @@ namespace CrisisVR
         {
             var page = new GameObject("Proyecto").transform;
             page.SetParent(panel.transform, false);
-            page.localPosition = new Vector3(-.112f, .001f, 0f);
+            page.localPosition = new Vector3(-.112f, .001f * Sy, 0f);
             MakeQuad("Hoja", page, 0f, 0f, .080f, .144f, ZCard, PageColor);
             MakeText("Nombre", page, ProjectName, .078f, PageText, TextAlignmentOptions.Left, 0f, .063f, .070f, .011f, FontStyles.Bold, false);
             MakeQuad("Separador", page, 0f, .0555f, .068f, .0015f, ZItem, SkeletonDone);
@@ -325,7 +349,7 @@ namespace CrisisVR
             for (int i = 0; i < Sections.Length; i++)
             {
                 float top = .048f - i * .0335f;
-                sectionDots[i] = MakeQuad("Estado_" + (i + 1), page, -.0305f, top - .0045f, .0065f, .0065f, ZItem, DotDone);
+                sectionDots[i] = MakeQuad("Estado_" + (i + 1), page, -.0305f, top - .0045f, .0065f, .0065f, ZItem, DotDone, true);
                 MakeText("Seccion_" + (i + 1), page, Sections[i], .064f, PageText, TextAlignmentOptions.Left, .0035f, top - .0045f, .062f, .009f, FontStyles.Normal, false);
                 sectionBars[i] = new[]
                 {
@@ -337,42 +361,43 @@ namespace CrisisVR
 
         void BuildApartado(int a, float centerY)
         {
-            const float width = .220f, height = .070f, centerX = .042f;
+            const float width = .220f, height = .064f, centerX = .042f;
             var group = new GameObject("Apartado_" + (a + 1)).transform;
             group.SetParent(panel.transform, false);
-            group.localPosition = new Vector3(centerX, centerY, 0f);
+            group.localPosition = new Vector3(centerX, centerY * Sy, 0f);
 
             MakeQuad("Tarjeta", group, 0f, 0f, width, height, ZCard, CardColor);
             MakeQuad("Acento", group, -width / 2f + .001f, 0f, .002f, height, ZItem, Amber);
 
-            var observation = MakeText("Observacion", group, Observations[a], .09f, TextMain, TextAlignmentOptions.Left, .002f, .0285f, .212f, .011f, FontStyles.Bold, false);
+            var observation = MakeText("Observacion", group, Observations[a], .09f, TextMain, TextAlignmentOptions.Left, .002f, .026f, .212f, .011f, FontStyles.Bold, false);
             observation.enableAutoSizing = true;
-            observation.fontSizeMin = .07f;
-            observation.fontSizeMax = .09f;
+            observation.fontSizeMin = .07f * FontBoost;
+            observation.fontSizeMax = .09f * FontBoost;
 
-            stems[a] = MakeText("Apartado", group, "", .088f, TextMain, TextAlignmentOptions.TopLeft, .002f, .0105f, .212f, .020f, FontStyles.Normal, true);
+            stems[a] = MakeText("Apartado", group, "", .088f, TextMain, TextAlignmentOptions.TopLeft, .002f, .0085f, .212f, .020f, FontStyles.Normal, true);
 
             for (int o = 0; o < 3; o++)
             {
                 int apartado = a, option = o;
-                chips[a, o] = MakeButton("Opcion_" + Letter(o), group, .002f + (o - 1) * .0715f, -.019f, .0675f, .026f,
+                chips[a, o] = MakeButton("Opcion_" + Letter(o), group, .002f + (o - 1) * .0715f, -.018f, .0675f, .026f,
                     Options[a][o], .078f, ChipIdle, () => OnOption(apartado, option));
             }
         }
 
-        PanelButton MakeButton(string name, Transform parent, float x, float y, float w, float h, string text, float fontSize, Color idle, System.Action onSelect)
+PanelButton MakeButton(string name, Transform parent, float x, float y, float w, float h, string text, float fontSize, Color idle, System.Action onSelect, float hitPad = 0f)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
-            root.transform.localPosition = new Vector3(x, y, 0f);
+            root.transform.localPosition = new Vector3(x, y * Sy, 0f);
 
             var button = new PanelButton { root = root, idle = idle };
             button.background = MakeQuad("Fondo", root.transform, 0f, 0f, w, h, ZItem, idle);
             button.label = MakeText("Texto", root.transform, text, fontSize, TextMain, TextAlignmentOptions.Center, 0f, 0f, w - .004f, h - .002f, FontStyles.Bold, true);
 
             // El collider va antes que el interactable: XRI toma los colliders al despertar.
+            // hitPad amplía el área seleccionable más allá del dibujo (sin invadir los botones vecinos).
             var collider = root.AddComponent<BoxCollider>();
-            collider.size = new Vector3(w, h, ColliderDepth);
+            collider.size = new Vector3(Mathf.Max(w + hitPad, Act1LaptopScreenFit.MinHit), Mathf.Max((h + hitPad) * Sy, Act1LaptopScreenFit.MinHit), ColliderDepth);
             collider.center = new Vector3(0f, 0f, ZItem + ColliderOffset);
             var interactable = root.AddComponent<XRSimpleInteractable>();
             interactable.selectEntered.AddListener(_ => onSelect());
@@ -381,12 +406,12 @@ namespace CrisisVR
             return button;
         }
 
-        Renderer MakeQuad(string name, Transform parent, float x, float y, float w, float h, float z, Color color)
+        Renderer MakeQuad(string name, Transform parent, float x, float y, float w, float h, float z, Color color, bool keepShape = false)
         {
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(x, y, z);
-            go.transform.localScale = new Vector3(w, h, 1f);
+            go.transform.localPosition = new Vector3(x, y * Sy, z);
+            go.transform.localScale = new Vector3(w, keepShape ? h : h * Sy, 1f);
             go.GetComponent<MeshFilter>().sharedMesh = Quad();
             var renderer = go.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
@@ -403,10 +428,10 @@ namespace CrisisVR
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(x, y, ZText);
+            go.transform.localPosition = new Vector3(x, y * Sy, ZText);
             var label = go.AddComponent<TextMeshPro>();
-            label.rectTransform.sizeDelta = new Vector2(w, h);
-            label.fontSize = size;
+            label.rectTransform.sizeDelta = new Vector2(w, h * Sy);
+            Act1LaptopScreenFit.StyleText(label, size, FontBoost);
             label.color = color;
             label.alignment = align;
             label.fontStyle = style;

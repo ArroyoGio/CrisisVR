@@ -50,6 +50,9 @@ namespace CrisisVR
         [SerializeField, Min(.2f)] float seatReturnRadius = .6f;
         [Tooltip("Miguel no llama al siguiente alumno mientras el participante siga a menos de esta distancia (m) del punto del escritorio.")]
         [SerializeField, Min(.3f)] float deskClearRadius = 1.3f;
+        [Tooltip("Opcional (solo Acto1.unity): aura frente al escritorio de Miguel. Si se asigna, aparece al llamar al participante; al entrar en ella se bloquean los mandos y recién entonces Miguel da la retroalimentación. Sin asignar, el comportamiento es el original.")]
+        [SerializeField] Act1DeskAura deskAura;
+
 
         Act1MiguelDeskRoutine deskRoutine;
         Act1MiguelReturnToDesk returnToDesk;
@@ -100,12 +103,14 @@ namespace CrisisVR
         }
 
         // Miguel llamó al participante: recién ahora se desbloquea su movimiento para que vaya al escritorio.
-        public void BeginPlayerTurn()
+public void BeginPlayerTurn()
         {
             if (playerTurnStarted) return;
             playerTurnStarted = true;
             if (gate != null) gate.ReleaseSeat();
             SessionRuntime.LogEvent("ACTO1_MOVIMIENTO_DESBLOQUEADO");
+            if (deskAura == null) deskAura = FindAnyObjectByType<Act1DeskAura>(FindObjectsInactive.Include);
+            if (deskAura != null) deskAura.Show();
             StartCoroutine(WatchPlayerAtDesk());
         }
 
@@ -156,14 +161,18 @@ namespace CrisisVR
         }
 
         // Espera a que el participante, ya libre, llegue caminando al escritorio de Miguel.
-        IEnumerator WatchPlayerAtDesk()
+IEnumerator WatchPlayerAtDesk()
         {
             if (gate == null)
             {
                 playerAtDesk = true;
                 yield break;
             }
-            while (!gate.IsHeadWithin(DeskPoint(), deskArriveRadius)) yield return null;
+            // Con aura: llegó cuando entra en ella (ahí se bloquean sus mandos). Sin aura: radio original alrededor del escritorio.
+            if (deskAura != null)
+                while (!deskAura.Arrived) yield return null;
+            else
+                while (!gate.IsHeadWithin(DeskPoint(), deskArriveRadius)) yield return null;
             playerAtDesk = true;
             SessionRuntime.LogEvent("ACTO1_PARTICIPANTE_EN_ESCRITORIO");
         }

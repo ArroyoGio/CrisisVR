@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -63,7 +63,9 @@ namespace CrisisVR
         static float Zt(int layer) => Zq(layer) - .0010f;
         const float ColliderDepth = .012f;
         const float ColliderOffset = -.004f;
-        const float InterfaceScale = 1.5f;
+        const float Sy = Act1LaptopScreenFit.LayoutStretch;
+            const float FontBoost = 1.15f;
+            const float WinScale = 1.3f;
 
         sealed class Btn
         {
@@ -642,10 +644,10 @@ namespace CrisisVR
 
             desktopRoot = new GameObject("Escritorio");
             desktopRoot.transform.SetParent(transform, false);
-            desktopRoot.transform.localScale = new Vector3(InterfaceScale, InterfaceScale, 1f);
+            Act1LaptopScreenFit.Apply(desktopRoot.transform);
             barRoot = new GameObject("Barra_Tareas");
             barRoot.transform.SetParent(transform, false);
-            barRoot.transform.localScale = new Vector3(InterfaceScale, InterfaceScale, 1f);
+            Act1LaptopScreenFit.Apply(barRoot.transform);
 
             BuildWallpaperAndIcons(desktopRoot.transform);
             filesWin = BuildFilesWindow(desktopRoot.transform);
@@ -698,20 +700,20 @@ namespace CrisisVR
             AddBlocker(plate.gameObject, .32f, .20f, Zq(0));
 
             // Iconos de escritorio (columna izquierda).
-            MakeIcon(parent, "Icono_Documentos", -.128f, .060f, DocumentsName, g =>
+            MakeIcon(parent, "Icono_Documentos", -.118f, .060f, DocumentsName, g =>
             {
                 MakeQuad("Carpeta_Pestana", g, -.008f, .0125f, .013f, .005f, Zq(1), AmberDark);
                 MakeQuad("Carpeta_Fondo", g, 0f, 0f, .032f, .022f, Zq(1) - .0002f, AmberDark);
                 MakeQuad("Carpeta_Frente", g, 0f, -.002f, .032f, .018f, Zq(1) - .0004f, Amber);
             }, () => OpenApp("files"));
 
-            MakeIcon(parent, "Icono_Reproductor", -.128f, .008f, MusicName, g =>
+            MakeIcon(parent, "Icono_Reproductor", -.118f, .008f, MusicName, g =>
             {
                 MakeQuad("Musica_Fondo", g, 0f, 0f, .030f, .030f, Zq(1), Teal);
                 MakeTri("Musica_Play", g, .001f, 0f, .012f, .014f, Zq(1) - .0004f, TextMain, false);
             }, () => OpenApp("music"));
 
-            var portal = MakeIcon(parent, "Icono_Portal", -.128f, -.044f, PortalName, g =>
+            var portal = MakeIcon(parent, "Icono_Portal", -.118f, -.044f, PortalName, g =>
             {
                 MakeQuad("Portal_Ventana", g, 0f, 0f, .034f, .026f, Zq(1), Win);
                 MakeQuad("Portal_Barra", g, 0f, .0095f, .034f, .007f, Zq(1) - .0003f, Blue);
@@ -726,27 +728,28 @@ namespace CrisisVR
         {
             // El fondo del icono coincide con el del escritorio donde está (pared o banda inferior) para que no se vea un recuadro.
             Color bg = y < -.02f ? WallB : WallA;
-            var b = MakeButton(parent, name, x, y, .052f, .046f, string.Empty, .05f, bg, IconHover, bg, Zq(1), onSelect);
+            var b = MakeButton(parent, name, x, y, .076f, .046f, string.Empty, .05f, bg, IconHover, bg, Zq(1), onSelect);
             b.active = bg;
             var g = new GameObject("Glifo").transform;
             g.SetParent(b.root.transform, false);
-            g.localPosition = new Vector3(0f, .006f, 0f);
+            g.localPosition = new Vector3(0f, .010f, 0f);
+            g.localScale = new Vector3(1.25f, 1.25f / Sy, 1f);
             glyph(g);
-            MakeText("Etiqueta", b.root.transform, label, .056f, TextMain, TextAlignmentOptions.Center, 0f, -.0175f, .056f, .008f, FontStyles.Normal, false, Zt(2));
+            MakeText("Etiqueta", b.root.transform, label, .068f, TextMain, TextAlignmentOptions.Center, 0f, -.0175f, .076f, .008f, FontStyles.Normal, false, Zt(2));
             return b;
         }
 
         void BuildTaskbar(Transform parent)
         {
-            MakeQuad("Barra", parent, 0f, -.095f, .32f, .0100f, Zq(8), BarColor);
-            AddBlocker(parent.gameObject, .32f, .010f, Zq(8), -.095f);
+            MakeQuad("Barra", parent, 0f, -.0927f, .32f, .0150f, Zq(8), BarColor);
+            AddBlocker(parent.gameObject, .32f, .0150f, Zq(8), -.0927f);
 
-            deskButton = MakeButton(parent, "Barra_Escritorio", -.1275f, -.095f, .052f, .0078f, DesktopName, .056f, BarButton, Celeste, TextMain, Zq(9), ShowDesktop);
+            deskButton = MakeButton(parent, "Barra_Escritorio", -.1225f, -.0927f, .066f, .0120f, DesktopName, .070f, BarButton, Celeste, TextMain, Zq(9), ShowDesktop);
             deskButton.active = BarActive; deskButton.labelHover = TextDark;
-            portalButton = MakeButton(parent, "Barra_Portal", -.0645f, -.095f, .070f, .0078f, PortalName, .056f, BarButton, Celeste, TextMain, Zq(9), ShowPortal);
+            portalButton = MakeButton(parent, "Barra_Portal", -.0405f, -.0927f, .090f, .0120f, PortalName, .070f, BarButton, Celeste, TextMain, Zq(9), ShowPortal);
             portalButton.active = BarActive; portalButton.labelHover = TextDark;
-            portalBadgeBar = MakeQuad("Barra_Aviso", portalButton.root.transform, .0325f, .0028f, .0038f, .0038f, Zq(9) - .0006f, Red);
-            clock = MakeText("Reloj", parent, string.Empty, .062f, TextMain, TextAlignmentOptions.Right, .1385f, -.095f, .036f, .008f, FontStyles.Normal, false, Zt(9));
+            portalBadgeBar = MakeQuad("Barra_Aviso", portalButton.root.transform, .040f, .0035f, .0050f, .0050f, Zq(9) - .0006f, Red, true);
+            clock = MakeText("Reloj", parent, string.Empty, .070f, TextMain, TextAlignmentOptions.Right, .1385f, -.0927f, .040f, .010f, FontStyles.Normal, false, Zt(9));
         }
 
         // Ventana base con barra de título y botón de cierre. Devuelve la raíz (centrada en x,y).
@@ -754,12 +757,13 @@ namespace CrisisVR
         {
             var win = new GameObject(name).transform;
             win.SetParent(parent, false);
-            win.localPosition = new Vector3(x, y, 0f);
+            win.localPosition = new Vector3(x, y * Sy, 0f);
+            win.localScale = new Vector3(WinScale, WinScale, 1f);
             MakeQuad("Cuerpo", win, 0f, 0f, w, h, Zq(3), Win);
             AddBlocker(win.gameObject, w, h, Zq(3));
             MakeQuad("Titulo_Fondo", win, 0f, h / 2f - .006f, w, .012f, Zq(4), WinTitle);
             titleText = MakeText("Titulo", win, title, .062f, Ink, TextAlignmentOptions.Left, -w / 2f + .005f + (w - .030f) / 2f, h / 2f - .006f, w - .030f, .010f, FontStyles.Bold, false, Zt(4));
-            var close = MakeButton(win, "Cerrar", w / 2f - .0085f, h / 2f - .006f, .014f, .0105f, "×", .085f, WinTitle, CloseHover, Ink, Zq(5), onClose);
+            var close = MakeButton(win, "Cerrar", w / 2f - .0095f, h / 2f - .006f, .017f, .0120f, "×", .09f, WinTitle, CloseHover, Ink, Zq(5), onClose);
             close.labelHover = TextMain;
             return win.gameObject;
         }
@@ -767,7 +771,7 @@ namespace CrisisVR
         GameObject BuildFilesWindow(Transform parent)
         {
             TextMeshPro title;
-            var go = MakeWindow(parent, "Ventana_Documentos", DocumentsName, .018f, 0f, .232f, .125f, out title, CloseWindow);
+            var go = MakeWindow(parent, "Ventana_Documentos", DocumentsName, 0f, .0075f, .232f, .125f, out title, CloseWindow);
             var w = go.transform;
 
             backButton = MakeButton(w, "Atras", -.094f, .0415f, .034f, .0115f, "Atrás", .060f, WinTitle, RowHover, Ink, Zq(5), GoBack);
@@ -796,12 +800,14 @@ namespace CrisisVR
 
                 var folder = new GameObject("Ico_Carpeta").transform;
                 folder.SetParent(row.root.transform, false);
-                MakeQuad("Fondo", folder, -.100f, 0f, .011f, .008f, Zq(5), AmberDark);
-                MakeQuad("Frente", folder, -.100f, -.0005f, .011f, .0065f, Zq(5) - .0002f, Amber);
+            folder.localScale = new Vector3(1f, 1f / Sy, 1f);
+                MakeQuad("Fondo", folder, -.100f, 0f, .014f, .0105f, Zq(5), AmberDark);
+                MakeQuad("Frente", folder, -.100f, -.0005f, .014f, .0085f, Zq(5) - .0002f, Amber);
                 var doc = new GameObject("Ico_Doc").transform;
                 doc.SetParent(row.root.transform, false);
-                MakeQuad("Hoja", doc, -.100f, 0f, .008f, .0105f, Zq(5), Skeleton);
-                rowTag[i] = MakeQuad("Etiqueta", doc, -.100f, -.0030f, .008f, .0035f, Zq(5) - .0002f, Red);
+            doc.localScale = new Vector3(1f, 1f / Sy, 1f);
+                MakeQuad("Hoja", doc, -.100f, 0f, .010f, .0135f, Zq(5), Skeleton);
+                rowTag[i] = MakeQuad("Etiqueta", doc, -.100f, -.0038f, .010f, .0045f, Zq(5) - .0002f, Red);
 
                 rowType[i] = MakeText("Tipo", row.root.transform, string.Empty, .056f, InkMuted, TextAlignmentOptions.Left, .040f, 0f, .060f, .008f, FontStyles.Normal, false, Zt(5));
                 rowSize[i] = MakeText("Tamano", row.root.transform, string.Empty, .056f, InkMuted, TextAlignmentOptions.Right, .084f, 0f, .056f, .008f, FontStyles.Normal, false, Zt(5));
@@ -817,7 +823,7 @@ namespace CrisisVR
 
         GameObject BuildViewerWindow(Transform parent)
         {
-            var go = MakeWindow(parent, "Ventana_Visor", "Visor", .018f, 0f, .232f, .125f, out viewerTitle, CloseWindow);
+            var go = MakeWindow(parent, "Ventana_Visor", "Visor", 0f, .0075f, .232f, .125f, out viewerTitle, CloseWindow);
             var w = go.transform;
 
             // Modo proyecto: hoja ilustrativa con las cuatro secciones y ficha del proyecto.
@@ -853,7 +859,7 @@ namespace CrisisVR
         GameObject BuildInfoWindow(Transform parent)
         {
             TextMeshPro title;
-            var go = MakeWindow(parent, "Ventana_Info", PortalName, .018f, 0f, .160f, .070f, out title, CloseWindow);
+            var go = MakeWindow(parent, "Ventana_Info", PortalName, 0f, .0075f, .160f, .070f, out title, CloseWindow);
             infoText = MakeText("Texto", go.transform, string.Empty, .068f, Ink, TextAlignmentOptions.TopLeft, 0f, -.006f, .146f, .046f, FontStyles.Normal, true, Zt(4));
             return go;
         }
@@ -861,7 +867,7 @@ namespace CrisisVR
         GameObject BuildMusicWindow(Transform parent)
         {
             TextMeshPro title;
-            var go = MakeWindow(parent, "Ventana_Reproductor", MusicName, .018f, 0f, .232f, .125f, out title, CloseWindow);
+            var go = MakeWindow(parent, "Ventana_Reproductor", MusicName, 0f, .0075f, .232f, .125f, out title, CloseWindow);
             var w = go.transform;
 
             MakeText("Lista_Titulo", w, "PISTAS", .054f, InkMuted, TextAlignmentOptions.Left, -.062f, .0455f, .104f, .008f, FontStyles.Bold, false, Zt(4));
@@ -886,18 +892,18 @@ namespace CrisisVR
 
             prevButton = MakeButton(w, "Anterior", .0565f - .030f, -.0155f, .022f, .016f, string.Empty, .05f, WinTitle, RowHover, Ink, Zq(4), MusicPrevious);
             MakeTri("Anterior_Triangulo", prevButton.root.transform, .002f, 0f, .008f, .009f, Zq(5), Ink, true);
-            MakeQuad("Anterior_Barra", prevButton.root.transform, -.0055f, 0f, .0018f, .009f, Zq(5), Ink);
+            MakeQuad("Anterior_Barra", prevButton.root.transform, -.0055f, 0f, .0018f, .009f, Zq(5), Ink, true);
             playButton = MakeButton(w, "Reproducir", .0565f, -.0155f, .030f, .020f, string.Empty, .05f, Blue, Celeste, TextMain, Zq(4), MusicToggle);
             playGlyph = new GameObject("Glifo_Play");
             playGlyph.transform.SetParent(playButton.root.transform, false);
             MakeTri("Play", playGlyph.transform, .001f, 0f, .010f, .011f, Zq(5), TextMain, false);
             pauseGlyph = new GameObject("Glifo_Pausa");
             pauseGlyph.transform.SetParent(playButton.root.transform, false);
-            MakeQuad("Pausa_A", pauseGlyph.transform, -.0030f, 0f, .0030f, .011f, Zq(5), TextMain);
-            MakeQuad("Pausa_B", pauseGlyph.transform, .0030f, 0f, .0030f, .011f, Zq(5), TextMain);
+            MakeQuad("Pausa_A", pauseGlyph.transform, -.0030f, 0f, .0030f, .011f, Zq(5), TextMain, true);
+            MakeQuad("Pausa_B", pauseGlyph.transform, .0030f, 0f, .0030f, .011f, Zq(5), TextMain, true);
             nextButton = MakeButton(w, "Siguiente", .0565f + .030f, -.0155f, .022f, .016f, string.Empty, .05f, WinTitle, RowHover, Ink, Zq(4), MusicNext);
             MakeTri("Siguiente_Triangulo", nextButton.root.transform, -.002f, 0f, .008f, .009f, Zq(5), Ink, false);
-            MakeQuad("Siguiente_Barra", nextButton.root.transform, .0055f, 0f, .0018f, .009f, Zq(5), Ink);
+            MakeQuad("Siguiente_Barra", nextButton.root.transform, .0055f, 0f, .0018f, .009f, Zq(5), Ink, true);
 
             MakeText("Volumen_Etiqueta", w, "Volumen", .054f, InkMuted, TextAlignmentOptions.Left, .0565f - .0415f + .0150f, -.0385f, .030f, .008f, FontStyles.Normal, false, Zt(4));
             volDown = MakeButton(w, "Vol_Menos", .0565f - .0225f, -.0385f, .012f, .0095f, "-", .090f, WinTitle, RowHover, Ink, Zq(4), () => MusicVolume(-1));
@@ -919,8 +925,8 @@ namespace CrisisVR
             var go = new GameObject("Bloqueo");
             go.transform.SetParent(target.transform, false);
             var c = go.AddComponent<BoxCollider>();
-            c.size = new Vector3(w, h, .008f);
-            c.center = new Vector3(0f, y, z - .004f);
+            c.size = new Vector3(w, h * Sy, .008f);
+            c.center = new Vector3(0f, y * Sy, z - .004f);
             go.AddComponent<XRSimpleInteractable>();
         }
 
@@ -928,7 +934,7 @@ namespace CrisisVR
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
-            root.transform.localPosition = new Vector3(x, y, 0f);
+            root.transform.localPosition = new Vector3(x, y * Sy, 0f);
 
             var b = new Btn { id = name, root = root, idle = idle, hover = hover, active = idle, labelIdle = labelColor, labelHover = labelColor == TextMain ? TextDark : Ink };
             b.background = MakeQuad("Fondo", root.transform, 0f, 0f, w, h, zQuad, idle);
@@ -936,7 +942,7 @@ namespace CrisisVR
 
             // El collider va antes que el interactable: XRI toma los colliders al despertar.
             var collider = root.AddComponent<BoxCollider>();
-            collider.size = new Vector3(w, h, ColliderDepth);
+            collider.size = new Vector3(Mathf.Max(w, Act1LaptopScreenFit.MinHit), Mathf.Max(h * Sy, Act1LaptopScreenFit.MinHit), ColliderDepth);
             collider.center = new Vector3(0f, 0f, zQuad - .004f);
             var interactable = root.AddComponent<XRSimpleInteractable>();
             interactable.selectEntered.AddListener(_ => { if (!b.disabled) onSelect(); });
@@ -946,12 +952,12 @@ namespace CrisisVR
             return b;
         }
 
-        Renderer MakeQuad(string name, Transform parent, float x, float y, float w, float h, float z, Color color)
+        Renderer MakeQuad(string name, Transform parent, float x, float y, float w, float h, float z, Color color, bool keepShape = false)
         {
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(x, y, z);
-            go.transform.localScale = new Vector3(w, h, 1f);
+            go.transform.localPosition = new Vector3(x, y * Sy, z);
+            go.transform.localScale = new Vector3(w, keepShape ? h : h * Sy, 1f);
             go.GetComponent<MeshFilter>().sharedMesh = Quad();
             return Setup(go.GetComponent<MeshRenderer>(), color);
         }
@@ -960,7 +966,7 @@ namespace CrisisVR
         {
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(x, y, z);
+            go.transform.localPosition = new Vector3(x, y * Sy, z);
             go.transform.localScale = new Vector3(w, h, 1f);
             go.GetComponent<MeshFilter>().sharedMesh = Triangle(left);
             return Setup(go.GetComponent<MeshRenderer>(), color);
@@ -998,10 +1004,10 @@ namespace CrisisVR
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(x, y, z);
+            go.transform.localPosition = new Vector3(x, y * Sy, z);
             var label = go.AddComponent<TextMeshPro>();
-            label.rectTransform.sizeDelta = new Vector2(w, h);
-            label.fontSize = size;
+            label.rectTransform.sizeDelta = new Vector2(w, h * Sy);
+            Act1LaptopScreenFit.StyleText(label, size, FontBoost);
             label.color = color;
             label.alignment = align;
             label.fontStyle = style;

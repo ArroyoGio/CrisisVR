@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
@@ -88,7 +88,8 @@ namespace CrisisVR
         // Los colliders de los botones llegan más adelante que la tapa agarrable para que el rayo nunca agarre la tapa por error.
         const float ColliderDepth = .012f;
         const float ColliderOffset = -.004f;
-        const float InterfaceScale = 1.5f;
+        const float Sy = Act1LaptopScreenFit.LayoutStretch;
+            const float FontBoost = 1.3f;
 
         sealed class Control
         {
@@ -373,14 +374,14 @@ namespace CrisisVR
 
             panel = new GameObject("Panel_Entrega");
             panel.transform.SetParent(transform, false);
-            panel.transform.localScale = new Vector3(InterfaceScale, InterfaceScale, 1f);
+            Act1LaptopScreenFit.Apply(panel.transform);
 
             // Placa que cubre el Overlay existente y que, con su collider, evita que el rayo agarre la tapa entre botones.
             var plate = new GameObject("Fondo_Panel").transform;
             plate.SetParent(panel.transform, false);
             MakeQuad("Placa", plate, 0f, 0f, .32f, .20f, ZPlate, PlateColor);
             var plateCollider = plate.gameObject.AddComponent<BoxCollider>();
-            plateCollider.size = new Vector3(.32f, .20f, .008f);
+            plateCollider.size = new Vector3(.32f, .20f * Sy, .008f);
             plateCollider.center = new Vector3(0f, 0f, ZPlate - .004f);
             plate.gameObject.AddComponent<XRSimpleInteractable>();
 
@@ -504,7 +505,7 @@ namespace CrisisVR
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
-            root.transform.localPosition = new Vector3(x, y, 0f);
+            root.transform.localPosition = new Vector3(x, y * Sy, 0f);
 
             var control = new Control { root = root, idle = idle };
             control.background = MakeQuad("Fondo", root.transform, 0f, 0f, w, h, zItem, idle);
@@ -519,18 +520,18 @@ namespace CrisisVR
             const float w = .156f, h = .024f;
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
-            root.transform.localPosition = new Vector3(x, y, 0f);
+            root.transform.localPosition = new Vector3(x, y * Sy, 0f);
 
             var control = new Control { root = root, idle = RowIdle, isRow = true };
             control.background = MakeQuad("Fondo", root.transform, 0f, 0f, w, h, ZItem, RowIdle);
 
             // Casilla de verificación: marco, interior y marca de verificación (dos trazos).
             const float boxX = -.064f;
-            MakeQuad("Casilla_Marco", root.transform, boxX, 0f, .0105f, .0105f, ZItem - .0004f, TextMuted);
-            control.box = MakeQuad("Casilla", root.transform, boxX, 0f, .0085f, .0085f, ZItem - .0008f, PlateColor);
-            var shortStroke = MakeQuad("Marca_A", root.transform, boxX - .0017f, -.00115f, .0026f, .0010f, ZItem - .0012f, TextMain);
+            MakeQuad("Casilla_Marco", root.transform, boxX, 0f, .0105f, .0105f, ZItem - .0004f, TextMuted, true);
+            control.box = MakeQuad("Casilla", root.transform, boxX, 0f, .0085f, .0085f, ZItem - .0008f, PlateColor, true);
+            var shortStroke = MakeQuad("Marca_A", root.transform, boxX - .0017f, -.00115f, .0026f, .0010f, ZItem - .0012f, TextMain, true);
             shortStroke.transform.localRotation = Quaternion.Euler(0f, 0f, -46.5f);
-            var longStroke = MakeQuad("Marca_B", root.transform, boxX + .00095f, .00005f, .0055f, .0010f, ZItem - .0012f, TextMain);
+            var longStroke = MakeQuad("Marca_B", root.transform, boxX + .00095f, .00005f, .0055f, .0010f, ZItem - .0012f, TextMain, true);
             longStroke.transform.localRotation = Quaternion.Euler(0f, 0f, 51f);
             control.marks = new[] { shortStroke.gameObject, longStroke.gameObject };
 
@@ -546,7 +547,7 @@ namespace CrisisVR
         {
             // El collider va antes que el interactable: XRI toma los colliders al despertar.
             var collider = root.AddComponent<BoxCollider>();
-            collider.size = new Vector3(w, h, ColliderDepth);
+            collider.size = new Vector3(Mathf.Max(w, Act1LaptopScreenFit.MinHit), Mathf.Max(h * Sy, Act1LaptopScreenFit.MinHit), ColliderDepth);
             collider.center = new Vector3(0f, 0f, zItem + ColliderOffset);
             var interactable = root.AddComponent<XRSimpleInteractable>();
             interactable.selectEntered.AddListener(_ => onSelect());
@@ -555,12 +556,12 @@ namespace CrisisVR
             if (blocksWithModal) blockable.Add(interactable);
         }
 
-        Renderer MakeQuad(string name, Transform parent, float x, float y, float w, float h, float z, Color color)
+        Renderer MakeQuad(string name, Transform parent, float x, float y, float w, float h, float z, Color color, bool keepShape = false)
         {
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(x, y, z);
-            go.transform.localScale = new Vector3(w, h, 1f);
+            go.transform.localPosition = new Vector3(x, y * Sy, z);
+            go.transform.localScale = new Vector3(w, keepShape ? h : h * Sy, 1f);
             go.GetComponent<MeshFilter>().sharedMesh = Quad();
             var renderer = go.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
@@ -577,10 +578,10 @@ namespace CrisisVR
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(x, y, z);
+            go.transform.localPosition = new Vector3(x, y * Sy, z);
             var label = go.AddComponent<TextMeshPro>();
-            label.rectTransform.sizeDelta = new Vector2(w, h);
-            label.fontSize = size;
+            label.rectTransform.sizeDelta = new Vector2(w, h * Sy);
+            Act1LaptopScreenFit.StyleText(label, size, FontBoost);
             label.color = color;
             label.alignment = align;
             label.fontStyle = style;

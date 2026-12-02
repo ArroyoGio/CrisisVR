@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
@@ -63,7 +63,8 @@ namespace CrisisVR
         // Los colliders llegan más adelante que la tapa agarrable para que el rayo nunca agarre la tapa por error.
         const float ColliderDepth = .012f;
         const float ColliderOffset = -.004f;
-        const float InterfaceScale = 1.5f;
+        const float Sy = Act1LaptopScreenFit.LayoutStretch;
+            const float FontBoost = 1.3f;
         // Una permanencia del rayo sobre un elemento solo se registra si dura al menos esto (segundos).
         const float MinHoverLogged = .4f;
 
@@ -372,14 +373,14 @@ namespace CrisisVR
 
             panel = new GameObject("Panel_Revision");
             panel.transform.SetParent(transform, false);
-            panel.transform.localScale = new Vector3(InterfaceScale, InterfaceScale, 1f);
+            Act1LaptopScreenFit.Apply(panel.transform);
 
             // Placa que cubre el Overlay existente y que, con su collider, evita que el rayo agarre la tapa entre elementos.
             var plate = new GameObject("Fondo_Panel").transform;
             plate.SetParent(panel.transform, false);
             MakeQuad("Placa", plate, 0f, 0f, .32f, .20f, ZPlate, PlateColor);
             var plateCollider = plate.gameObject.AddComponent<BoxCollider>();
-            plateCollider.size = new Vector3(.32f, .20f, .008f);
+            plateCollider.size = new Vector3(.32f, .20f * Sy, .008f);
             plateCollider.center = new Vector3(0f, 0f, ZPlate - .004f);
             plate.gameObject.AddComponent<XRSimpleInteractable>();
 
@@ -399,7 +400,7 @@ namespace CrisisVR
         {
             var page = new GameObject("Proyecto").transform;
             page.SetParent(panel.transform, false);
-            page.localPosition = new Vector3(-.112f, .001f, 0f);
+            page.localPosition = new Vector3(-.112f, .001f * Sy, 0f);
             MakeQuad("Hoja", page, 0f, 0f, .080f, .144f, ZCard, PageColor);
             MakeText("Nombre", page, "Proyecto final", .078f, PageText, TextAlignmentOptions.Left, 0f, .063f, .070f, .011f, FontStyles.Bold, false);
             MakeQuad("Separador", page, 0f, .0555f, .068f, .0015f, ZItem, SkeletonDone);
@@ -415,7 +416,7 @@ namespace CrisisVR
                 e.selected = PageSelected;
                 e.labelIdle = PageText;
                 e.labelHover = PageText;
-                MakeQuad("Estado", e.root.transform, -.0305f, .006f, .0065f, .0065f, ZItem, DotNeutral);
+                MakeQuad("Estado", e.root.transform, -.0305f, .006f, .0065f, .0065f, ZItem, DotNeutral, true);
                 e.label = MakeText("Nombre", e.root.transform, Sections[i], .064f, PageText, TextAlignmentOptions.Left, .0035f, .006f, .062f, .009f, FontStyles.Normal, false);
                 MakeQuad("Linea_a", e.root.transform, 0f, -.003f, .064f, .002f, ZItem, SkeletonDone);
                 MakeQuad("Linea_b", e.root.transform, -.008f, -.008f, .048f, .002f, ZItem, SkeletonDone);
@@ -428,7 +429,7 @@ namespace CrisisVR
         {
             var pane = new GameObject("Panel_Derecho").transform;
             pane.SetParent(panel.transform, false);
-            pane.localPosition = new Vector3(.042f, .001f, 0f);
+            pane.localPosition = new Vector3(.042f, .001f * Sy, 0f);
             MakeQuad("Tarjeta", pane, 0f, 0f, .220f, .144f, ZCard, CardColor);
 
             // Informe de evaluación (vista inicial).
@@ -483,13 +484,13 @@ namespace CrisisVR
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
-            root.transform.localPosition = new Vector3(x, y, 0f);
+            root.transform.localPosition = new Vector3(x, y * Sy, 0f);
 
             var element = new Element { id = id, root = root };
 
             // El collider va antes que el interactable: XRI toma los colliders al despertar.
             var collider = root.AddComponent<BoxCollider>();
-            collider.size = new Vector3(w, h, ColliderDepth);
+            collider.size = new Vector3(Mathf.Max(w, Act1LaptopScreenFit.MinHit), Mathf.Max(h * Sy, Act1LaptopScreenFit.MinHit), ColliderDepth);
             collider.center = new Vector3(0f, 0f, ZItem + ColliderOffset);
             var interactable = root.AddComponent<XRSimpleInteractable>();
             interactable.selectEntered.AddListener(_ => onSelect());
@@ -499,12 +500,12 @@ namespace CrisisVR
             return element;
         }
 
-        Renderer MakeQuad(string name, Transform parent, float x, float y, float w, float h, float z, Color color)
+        Renderer MakeQuad(string name, Transform parent, float x, float y, float w, float h, float z, Color color, bool keepShape = false)
         {
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(x, y, z);
-            go.transform.localScale = new Vector3(w, h, 1f);
+            go.transform.localPosition = new Vector3(x, y * Sy, z);
+            go.transform.localScale = new Vector3(w, keepShape ? h : h * Sy, 1f);
             go.GetComponent<MeshFilter>().sharedMesh = Quad();
             var renderer = go.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
@@ -521,10 +522,10 @@ namespace CrisisVR
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(x, y, ZText);
+            go.transform.localPosition = new Vector3(x, y * Sy, ZText);
             var label = go.AddComponent<TextMeshPro>();
-            label.rectTransform.sizeDelta = new Vector2(w, h);
-            label.fontSize = size;
+            label.rectTransform.sizeDelta = new Vector2(w, h * Sy);
+            Act1LaptopScreenFit.StyleText(label, size, FontBoost);
             label.color = color;
             label.alignment = align;
             label.fontStyle = style;
