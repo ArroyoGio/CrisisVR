@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 using Yarn.Unity;
+using UnityEngine.XR;
 
 namespace CrisisVR
 {
@@ -16,6 +17,7 @@ namespace CrisisVR
         [SerializeField] Button continueButton;
         [SerializeField] Button endSessionButton;
         [SerializeField] Canvas[] hideWhilePaused;
+        [SerializeField, Min(0.5f)] float panelDistance = 1.2f;
         [SerializeField] string firstSceneName = "MainMenu";
         // En el tutorial la pausa es práctica: no escribe PAUSA/REANUDACION en la sesión (nada se guarda).
         [SerializeField] bool logPauseToSession = true;
@@ -27,6 +29,8 @@ namespace CrisisVR
         int selectedMenuButton;
         float nextMenuNavigationTime;
         bool ending;
+        bool leftMenuWasPressed;
+        int lastMenuToggleFrame = -1;
         public bool AllowPause { get; set; } = true;
         public bool IsOpen => panel != null && panel.activeSelf;
 
@@ -61,18 +65,29 @@ namespace CrisisVR
             menuSubmitAction.performed += _ => SubmitSelectedButton();
 
             menuAction = new InputAction("CrisisVR Pausa", InputActionType.Button);
-            // OpenXR expone el botón izquierdo del Quest Touch Plus como `menu` en su
-            // layout específico. El layout XRController genérico no siempre resuelve
-            // MenuButton aunque la acción exista en el perfil del Quest 3.
+            // OpenXR expone el botón izquierdo como `menu` en estos dos perfiles.
             menuAction.AddBinding("<QuestTouchPlusController>{LeftHand}/menu");
+            menuAction.AddBinding("<OculusTouchController>{LeftHand}/menu");
             menuAction.AddBinding("<XRController>{LeftHand}/{MenuButton}");
             menuAction.AddBinding("<XRController>{LeftHand}/menu");
             menuAction.AddBinding("<XRController>{LeftHand}/menuButton");
             menuAction.AddBinding("<Keyboard>/escape");
-            menuAction.performed += _ => Toggle();
+            menuAction.performed += _ => ToggleFromMenuInput();
         }
 
         void OnEnable() => menuAction?.Enable();
+        void OnApplicationFocus(bool hasFocus)
+        {
+            // Algunos runtimes de Quest quitan el foco al abrir el menú del sistema
+            // antes de entregar el toque del botón Menú a la aplicación.
+            if (!hasFocus && AllowPause && !IsOpen) Pause();
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused && AllowPause && !IsOpen) Pause();
+        }
+
         void OnDisable()
         {
             menuAction?.Disable();
@@ -82,10 +97,46 @@ namespace CrisisVR
 
         void Update()
         {
+            PollLeftControllerMenuButton();
             if (!IsOpen || menuNavigateAction == null || Time.unscaledTime < nextMenuNavigationTime) return;
             var direction = menuNavigateAction.ReadValue<Vector2>();
             if (direction.y > 0.6f) MoveMenuSelection(-1);
             else if (direction.y < -0.6f) MoveMenuSelection(1);
+        }
+
+        void LateUpdate()
+        {
+            if (!IsOpen || panel == null) return;
+            PositionPanelInView();
+        }
+
+        void PositionPanelInView()
+        {
+            if (panel == null) return;
+            var view = Camera.main;
+            if (view == null) return;
+
+            // Mantiene el panel centrado en la vista XR y por delante de la cámara.
+            panel.transform.SetPositionAndRotation(
+                view.transform.position + view.transform.forward * panelDistance,
+                view.transform.rotation);
+        }
+
+        void PollLeftControllerMenuButton()
+        {
+            var device = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
+            bool pressed = device.isValid &&
+                device.TryGetFeatureValue(UnityEngine.XR.CommonUsages.menuButton, out bool value) && value;
+            if (pressed && !leftMenuWasPressed) ToggleFromMenuInput();
+            leftMenuWasPressed = pressed;
+        }
+
+        void ToggleFromMenuInput()
+        {
+            // OpenXR y el subsistema XR pueden notificar el mismo toque en el mismo frame.
+            if (lastMenuToggleFrame == Time.frameCount) return;
+            lastMenuToggleFrame = Time.frameCount;
+            Toggle();
         }
 
         void OnDestroy()
@@ -109,6 +160,7 @@ namespace CrisisVR
             GamePause.SetPaused(true);
             SetHiddenCanvases(false);
             if (panel != null) panel.SetActive(true);
+            PositionPanelInView();
             selectedMenuButton = 0;
             SelectMenuButton();
             menuNavigateAction?.Enable();

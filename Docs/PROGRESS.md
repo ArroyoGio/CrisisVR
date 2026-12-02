@@ -226,3 +226,13 @@
 - Archivos modificados por esta tarea: `Assets/Scenes/Acto1.unity`, `Docs/DECISIONES.md` y `Docs/PROGRESS.md`.
 - Pendiente: probar en Play Mode y Quest 3 que el jugador no atraviese a las personas y que las cápsulas no bloqueen rutas o interacciones.
 - Estado: **SIN VERIFICAR**. Uso de IA: Codex (GPT-6) ajustó los colliders desde Unity Editor.
+
+## 2026-12-02 — Lectura del botón Menú del mando izquierdo
+
+- Agente: Codex (GPT-6).
+- `PauseMenu` ahora escucha el botón izquierdo mediante `CommonUsages.menuButton` del subsistema XR, además del binding específico de OpenXR para Quest Touch Plus y Oculus Touch. Se evita que ambos avisos alternativos conmuten la pausa dos veces en el mismo frame. Escape sigue disponible en Editor.
+- También abre la pausa al perder foco o suspenderse la app, por si Quest muestra su menú del sistema antes de devolver el control. Al abrir, coloca el canvas de pausa centrado delante de la cámara XR. Invocar `PauseMenu.Toggle()` en Play Mode mostró el panel; la pulsación física no se verificó en Quest 3.
+- Unity compiló `PauseMenu.cs` sin errores C# tras corregir la referencia ambigua de `CommonUsages`. Se programó un build Android, pero la sesión del Editor se desconectó durante el proceso; no se confirmó la APK ni se generó un archivo de salida comprobable.
+- Archivo modificado: `Assets/_Project/Scripts/Flow/PauseMenu.cs`.
+- Pendiente: recuperar el Editor, generar e instalar la APK y confirmar en Meta Quest 3 si la pausa queda visible al regresar del menú del sistema.
+- Estado: **COMPILA**; APK e input en Quest **SIN VERIFICAR**. Uso de IA: Codex (GPT-6) corrigió la lectura del input XR.
