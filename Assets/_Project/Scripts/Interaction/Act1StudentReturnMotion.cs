@@ -23,6 +23,11 @@ namespace CrisisVR
         [SerializeField, Min(.3f)] float walkSpeed = 1.1f;
         [Tooltip("Cuánto avanza al levantarse (m) para quedar libre del respaldo de la silla.")]
         [SerializeField, Min(0f)] float standForward = .16f;
+        [Header("Hoja en la mano")]
+        [Tooltip("Inclinación (grados) con la que sostiene la hoja: 0 = horizontal, 90 = colgando vertical.")]
+        [SerializeField, Range(0f, 90f)] float sheetHoldTilt = 60f;
+        [Tooltip("Distancia (m) desde la palma al centro de la hoja, para que la agarre por el borde.")]
+        [SerializeField, Min(0f)] float sheetGripOffset = .11f;
 
         const int Torso = 0, Head = 1, Thighs = 2, LegL = 3, LegR = 4, ArmL = 5, ArmR = 6, PartCount = 7;
         static readonly string[] PartNames = { "Torso", "Cabeza", "Muslos", "Pierna_Izq", "Pierna_Der", "Brazo_Izq", "Brazo_Der" };
@@ -66,6 +71,8 @@ namespace CrisisVR
         bool speaking;
         CVRSpeechMouth mouth;
         bool mouthResolved;
+        Transform handBone;
+        bool handResolved;
 
         // Estado de la pose (grados salvo stand/reach/snapW, que van de 0 a 1).
         float stand, lean, nod, headYaw, swing, reach, walkAmt, walkPhase, snapW;
@@ -214,7 +221,8 @@ namespace CrisisVR
             reach = 1f;
 
             // El profesor le entrega la hoja: viaja de su mano a la del alumno.
-            sheetFrom = professor.position + Vector3.up * 1.05f + professor.forward * .3f;
+            var professorHand = FindRightHand(professor);
+            sheetFrom = professorHand != null ? professorHand.position : professor.position + Vector3.up * 1.05f + professor.forward * .3f;
             sheetBlend = 0f;
             sheetMode = SheetMode.Traveling;
             sheet.gameObject.SetActive(true);
@@ -447,17 +455,59 @@ namespace CrisisVR
             go.SetActive(false);
         }
 
+        Transform ResolveHand()
+        {
+            if (handResolved) return handBone;
+            handResolved = true;
+            handBone = FindRightHand(transform);
+            return handBone;
+        }
+
+        // Hueso de la mano derecha del rig (humanoide o generic). Ignora las mallas "BASE_*" que no se animan.
+        static Transform FindRightHand(Transform root)
+        {
+            if (root == null) return null;
+            var animator = root.GetComponentInChildren<Animator>(true);
+            if (animator != null && animator.avatar != null && animator.avatar.isHuman)
+            {
+                var bone = animator.GetBoneTransform(HumanBodyBones.RightHand);
+                if (bone != null) return bone;
+            }
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                string n = t.name;
+                if (n.StartsWith("BASE_")) continue;
+                if (n == "Hand.R" || n == "Hand_R" || n == "hand_r" || n == "RightHand" || n == "mixamorig:RightHand")
+                    return t;
+            }
+            return null;
+        }
+
         void UpdateSheet()
         {
             if (sheet == null || sheetMode == SheetMode.Hidden) return;
 
-            // Mano derecha: extremo del brazo derecho con la pose de pie actual.
-            Vector3 hip = Vector3.Lerp(SeatHip, StandHip, stand);
-            Quaternion body = Quaternion.Euler(lean, 0f, 0f);
-            Vector3 hand = new Vector3(.235f, 1.30f, 0f) + Quaternion.Euler(ArmAngleR, 0f, 0f) * new Vector3(0f, -.4f, 0f);
-            Vector3 handWorld = transform.TransformPoint(hip + body * (hand - hip));
-            float raised = Mathf.InverseLerp(0f, ReachAngle, ArmAngleR);
-            Quaternion handRot = transform.rotation * Quaternion.Euler(Mathf.Lerp(78f, 6f, raised), 0f, 0f);
+            // Mano derecha: el hueso real del rig (Hand.R). Si el alumno aún fuera la figura de piezas, se usa la mano de piezas.
+            Vector3 handWorld;
+            Quaternion handRot;
+            Transform handTransform = ResolveHand();
+            if (handTransform != null)
+            {
+                handRot = transform.rotation * Quaternion.Euler(sheetHoldTilt, 0f, 0f);
+                Vector3 palm = handTransform.position + transform.rotation * new Vector3(0f, -.02f, .03f);
+                // La hoja se sostiene por su borde de arriba: el centro queda un poco más allá de la palma.
+                handWorld = palm + handRot * new Vector3(0f, 0f, sheetGripOffset);
+            }
+            else
+            {
+                Vector3 hip = Vector3.Lerp(SeatHip, StandHip, stand);
+                Quaternion body = Quaternion.Euler(lean, 0f, 0f);
+                Vector3 hand = new Vector3(.235f, 1.30f, 0f) + Quaternion.Euler(ArmAngleR, 0f, 0f) * new Vector3(0f, -.4f, 0f);
+                handWorld = transform.TransformPoint(hip + body * (hand - hip));
+                float raised = Mathf.InverseLerp(0f, ReachAngle, ArmAngleR);
+                handRot = transform.rotation * Quaternion.Euler(Mathf.Lerp(78f, 6f, raised), 0f, 0f);
+            }
+
 
             switch (sheetMode)
             {

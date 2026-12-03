@@ -28,6 +28,9 @@ namespace CrisisVR
         [SerializeField] bool continuousExit;
         // En Acto1 permite avanzar Yarn con A/X de los mandos, incluso si el rayo UI no alcanza el botón.
         [SerializeField] bool controllerButtonsAdvanceDialogue;
+        // Opcional (solo Acto1.unity): papel con la nota que Miguel entrega al participante y que este lleva a su asiento al terminar la retroalimentación.
+        // Si está asignado reemplaza a la tarjeta grade_card; sin asignar, el flujo no cambia.
+        [SerializeField] Act1GradePaper gradePaper;
         Act1ProfessorMotion professorMotion;
         Act1TransitionCard transitionCard;
 
@@ -173,7 +176,8 @@ namespace CrisisVR
             }
             await PlayNode(string.IsNullOrEmpty(retroNode) ? "Act1_Retro" : retroNode);
             if (this == null) return;
-            if (gradeCard != null) gradeCard.SetActive(true);
+            if (gradePaper != null) gradePaper.EnsureReadyToCarry();
+            else if (gradeCard != null) gradeCard.SetActive(true);
             if (correctButton != null) correctButton.SetActive(true);
             waitingForDecision = true;
             decisionTimer.Start();
@@ -207,6 +211,7 @@ namespace CrisisVR
             await PlayNode(reactionNode);
             if (this == null) return;
             if (gradeCard != null) gradeCard.SetActive(false);
+            if (gradePaper != null) gradePaper.Retire();
             // Acto1.unity: si Miguel estaba atendiendo a un alumno cuando se cerró la oportunidad (corrigió o no actuó), se espera a que
             // termine para que nadie quede detenido a mitad del aula cuando Miguel desaparezca al empezar el Acto 2. La decisión ya está registrada.
             if (projectReturn != null)

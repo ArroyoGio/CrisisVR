@@ -24,6 +24,11 @@ namespace CrisisVR
         [SerializeField] string firstSceneName = "MainMenu";
         [Tooltip("Coloca los paneles frente a la cabeza del estudiante al empezar el cierre.")]
         [SerializeField] bool placeInFrontOfPlayer = true;
+        [Header("Altura del panel")]
+        [Tooltip("Pizarra del aula: el panel se coloca a la altura de su centro. Si está vacío se busca un objeto llamado 'Pizarra'.")]
+        [SerializeField] Transform boardHeightReference;
+        [Tooltip("Ajuste fino de altura en metros respecto a la pizarra.")]
+        [SerializeField] float heightOffset = 0f;
 
         public bool Started { get; private set; }
         public bool ConductorPanelVisible => conductorPanel != null && conductorPanel.activeSelf;
@@ -153,10 +158,25 @@ namespace CrisisVR
             forward.Normalize();
             var rotation = Quaternion.LookRotation(forward, Vector3.up);
             var position = head.position + forward * PanelDistance;
+            position.y = ResolvePanelHeight(head.position.y);
             closingPanel.transform.SetPositionAndRotation(position, rotation);
             if (conductorPanel != null)
                 conductorPanel.transform.SetPositionAndRotation(position + Vector3.down * ConductorDrop, rotation);
         }
+        // Altura del centro de la pizarra; si no existe, usa la altura de la cabeza.
+        float ResolvePanelHeight(float fallbackHeight)
+        {
+            if (boardHeightReference == null)
+            {
+                var board = GameObject.Find("Pizarra");
+                if (board != null) boardHeightReference = board.transform;
+            }
+            if (boardHeightReference == null) return fallbackHeight + heightOffset;
+            var boardRenderer = boardHeightReference.GetComponentInChildren<Renderer>();
+            float y = boardRenderer != null ? boardRenderer.bounds.center.y : boardHeightReference.position.y;
+            return y + heightOffset;
+        }
+
 
         static IEnumerator FadeIn(GameObject panel)
         {

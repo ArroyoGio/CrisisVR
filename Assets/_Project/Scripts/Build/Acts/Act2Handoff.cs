@@ -79,6 +79,16 @@ namespace CrisisVR
         Act1StudentReturnMotion rodrigoMotion;
         Vector3[] rodrigoRoute;
         GameObject folderTag, tabletTag;
+        Act2HandoffCarry miguelCarry;      // Miguel lleva la pila de hojas en las manos (IK) al salir
+        Transform miguelPile;              // pila de hojas que está sobre su escritorio desde el inicio
+        float pileHeight;
+        [Tooltip("Cantidad de hojas de la pila del escritorio de Miguel.")]
+        [SerializeField, Range(6, 40)] int sheetPileCount = 18;
+        [Tooltip("Grosor (m) de cada hoja dentro de la pila.")]
+        [SerializeField, Min(.001f)] float sheetPileStep = .0045f;
+        [Tooltip("Posición de la pila respecto a la hoja del escritorio (mundo, m). Se ajusta para quedar dentro del escritorio.")]
+        [SerializeField] Vector3 pileOffset = new Vector3(-.27f, 0f, .04f);
+        Act2HandoffCarry carry;   // Rodrigo lleva la carpeta y la tablet en las manos (IK); sin rig se usa Carry()
         TMP_Text noticeText;
         AudioSource noticeSource, deskSource;
 
@@ -112,6 +122,9 @@ namespace CrisisVR
             stageRoot = folder.parent;
             miguelMotion = miguel.GetComponent<Act1ProfessorMotion>();
             rodrigoMotion = rodrigo.GetComponent<Act1StudentReturnMotion>();
+            carry = rodrigo.GetComponent<Act2HandoffCarry>();
+            if (carry == null) carry = rodrigo.gameObject.AddComponent<Act2HandoffCarry>();
+            carry.Setup(rodrigo);
             folderTag = FindDeep(folder, "Cartel");
             tabletTag = FindDeep(tablet, "Cartel");
             folder.gameObject.SetActive(false);
@@ -287,16 +300,30 @@ namespace CrisisVR
             if (miguel.HasSeat && !miguel.IsSeated) await Run(miguel.EnterAndSit(walkSpeed));
         }
 
-        IEnumerator MiguelLeaves()
+IEnumerator MiguelLeaves()
         {
             stage = Stage.MiguelGathers;
             SessionRuntime.LogEvent("ACTO2_MIGUEL_RECOGE_DOCUMENTOS");
+            bool carrying = PrepareMiguelCarry();
             if (miguel.IsSeated) miguel.LeanOver();
-            yield return new WaitForSeconds(.9f);
+            var loose = miguel.DetachSheet();
+            if (carrying)
+            {
+                // Se inclina y estira los dos brazos hacia la pila del escritorio.
+                miguelCarry.BeginCarry(null, null);
+                miguelCarry.ReachToward(miguelPile.position + Vector3.up * (pileHeight * .5f), true, .08f);
+            }
+            yield return new WaitForSeconds(.8f);
+            if (carrying && loose != null) yield return StartCoroutine(SlideSheetOntoPile(loose));
             miguel.PlayPickupSound();
-            var sheet = miguel.DetachSheet();
-            if (sheet != null) CarrySheets(sheet);
-            yield return new WaitForSeconds(.5f);
+            if (carrying)
+            {
+                // Agarra la pila y la levanta hasta el pecho.
+                SessionRuntime.LogEvent("ACTO2_MIGUEL_LLEVA_COSAS");
+                miguelCarry.BeginCarry(miguelPile, null, true);
+            }
+            else if (loose != null) CarrySheets(loose);
+            yield return new WaitForSeconds(.6f);
             miguel.StraightenUp();
             yield return new WaitForSeconds(.45f);
 
@@ -310,6 +337,7 @@ namespace CrisisVR
             door.SetOpen(false);
             yield return StartCoroutine(miguel.Walk(miguelRoute[4].position, walkSpeed));
             while (door.OpenAmount > .01f) yield return null;
+            HideMiguelBelongings();
             miguel.gameObject.SetActive(false);
             MiguelOutside = true;
             stage = Stage.MiguelGone;
@@ -330,11 +358,103 @@ namespace CrisisVR
             }
         }
 
+// Miguel se lleva la laptop (abajo) y sus hojas (encima) sostenidas con las dos manos, usando el mismo IK de brazos que
+        // Rodrigo. La laptop del escritorio es static: se oculta y se lleva una copia no estática. Sin rig o sin laptop, se usa
+        // el comportamiento anterior (hojas pegadas al cuerpo).
+
+
+void HideMiguelBelongings()
+        {
+            bool held = miguelCarry != null && miguelCarry.Holding;
+            if (miguelCarry != null) miguelCarry.EndCarry();
+            if (held && miguelPile != null) miguelPile.gameObject.SetActive(false);
+        }
+
+        void Awake()
+        {
+            BuildDeskPile();
+        }
+
+        // La pila de hojas está sobre el escritorio de Miguel desde que empieza la escena (junto a la hoja que revisa).
+        void BuildDeskPile()
+        {
+            if (miguelPile != null) return;
+            var sheet = FindSceneTransform("Hoja_Escritorio_Miguel");
+            if (sheet == null) return;
+            var rend = sheet.GetComponent<Renderer>();
+            Material template = rend != null ? rend.sharedMaterial : null;
+            // La hoja suelta también se ve impresa.
+            if (rend != null) rend.sharedMaterial = Act2SheetPile.MakePaperMaterial(template, Act2SheetPile.TextTexture());
+
+            Vector3 scale = sheet.lossyScale;
+            var size = new Vector2(scale.x, scale.z);
+            pileHeight = Act2SheetPile.Height(sheetPileCount, sheetPileStep);
+            float surfaceY = sheet.position.y - scale.y * .5f;
+            Vector3 center = sheet.position + pileOffset;
+
+            var desk = FindSceneTransform("Escritorio_Profesor");
+            var deskRenderer = desk != null ? desk.GetComponent<Renderer>() : null;
+            if (deskRenderer != null)
+            {
+                Bounds b = deskRenderer.bounds;
+                center.x = Mathf.Clamp(center.x, b.min.x + size.x * .5f + .05f, b.max.x - size.x * .5f - .05f);
+                center.z = Mathf.Clamp(center.z, b.min.z + size.y * .5f + .05f, b.max.z - size.y * .5f - .05f);
+            }
+
+            var at = new Vector3(center.x, surfaceY + pileHeight * .5f + .0005f, center.z);
+            miguelPile = Act2SheetPile.Build(at, sheet.eulerAngles.y - 8f, size, sheetPileCount, sheetPileStep, template);
+        }
+
+        bool PrepareMiguelCarry()
+        {
+            if (miguelPile == null) return false;
+            miguelCarry = miguel.GetComponent<Act2HandoffCarry>();
+            if (miguelCarry == null) miguelCarry = miguel.gameObject.AddComponent<Act2HandoffCarry>();
+            return miguelCarry.Setup(miguel.transform);
+        }
+
+        // La hoja que estaba revisando se desliza y se posa sobre la pila antes de levantarla.
+        IEnumerator SlideSheetOntoPile(Transform sheet)
+        {
+            sheet.SetParent(miguelPile, true);
+            Vector3 p0 = sheet.localPosition;
+            Quaternion r0 = sheet.localRotation;
+            Vector3 p1 = new Vector3(-.003f, pileHeight * .5f + .003f + sheet.lossyScale.y * .5f, .004f);
+            Quaternion r1 = Quaternion.Euler(0f, -4f, 0f);
+            const float duration = .3f;
+            for (float t = 0f; t < duration; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / duration);
+                Vector3 p = Vector3.Lerp(p0, p1, k);
+                p.y += Mathf.Sin(Mathf.PI * k) * .05f;
+                sheet.localPosition = p;
+                sheet.localRotation = Quaternion.Slerp(r0, r1, k);
+                yield return null;
+            }
+            sheet.localPosition = p1;
+            sheet.localRotation = r1;
+        }
+
+        // Pila gruesa de hojas (copias de la hoja del escritorio, con pequeñas desviaciones) para que cargarla con las dos
+        // manos resulte creíble. El origen de la pila queda en su centro; sobre la laptop se eleva media altura.
+
+
+        static Transform FindSceneTransform(string name)
+        {
+            var go = GameObject.Find(name);
+            return go != null ? go.transform : null;
+        }
+
+
         IEnumerator RodrigoApproaches()
         {
             yield return StartCoroutine(rodrigoMotion.StandUp(1.1f));
-            Carry(folder, new Vector3(.16f, 1.05f, .34f), folderTag);
-            Carry(tablet, new Vector3(-.16f, 1.09f, .34f), tabletTag);
+            if (carry != null && carry.Valid) CarryInHands();
+            else
+            {
+                Carry(folder, new Vector3(.16f, 1.05f, .34f), folderTag);
+                Carry(tablet, new Vector3(-.16f, 1.09f, .34f), tabletTag);
+            }
             if (tabletScreen != null) tabletScreen.SetActive(true);
 
             Vector3 forward = seatSpawn != null ? Vector3.ProjectOnPlane(seatSpawn.forward, Vector3.up) : Vector3.forward;
@@ -379,6 +499,17 @@ namespace CrisisVR
             return seatSpawn != null ? seatSpawn.position : participantDesk.position;
         }
 
+        // Los objetos son hijos de un prefab (Unity no permite reparentarlos): se activan y Act2HandoffCarry los coloca cada
+        // fotograma en las manos de Rodrigo, sin cambiar su jerarquía.
+        void CarryInHands()
+        {
+            folder.gameObject.SetActive(true);
+            tablet.gameObject.SetActive(true);
+            if (folderTag != null) folderTag.SetActive(false);
+            if (tabletTag != null) tabletTag.SetActive(false);
+            carry.BeginCarry(folder, tablet);
+        }
+
         void Carry(Transform item, Vector3 localPosition, GameObject tag)
         {
             item.gameObject.SetActive(true);
@@ -393,13 +524,23 @@ namespace CrisisVR
         {
             SessionRuntime.LogEvent("ACTO2_RODRIGO_COLOCA_MATERIAL");
             ComputeDeskTargets(out Vector3 folderPos, out Vector3 tabletPos, out Quaternion rot);
+            bool inHands = carry != null && carry.Valid && carry.Holding;
+            if (inHands)
+            {
+                // Estira los brazos hacia el pupitre antes de soltar el material.
+                carry.ReachToward((folderPos + tabletPos) * .5f);
+                yield return new WaitForSeconds(.45f);
+                carry.Release(folder);
+            }
             yield return StartCoroutine(MoveItem(folder, folderPos, rot, .65f));
             PlaySfx(deskSource, folderClip, .9f);
             if (folderTag != null) folderTag.SetActive(true);
             yield return new WaitForSeconds(.3f);
+            if (inHands) carry.Release(tablet);
             yield return StartCoroutine(MoveItem(tablet, tabletPos, rot, .65f));
             PlaySfx(deskSource, tabletClip, .9f);
             if (tabletTag != null) tabletTag.SetActive(true);
+            if (carry != null) carry.EndCarry();   // los brazos vuelven a la animación
             yield return new WaitForSeconds(.4f);
         }
 

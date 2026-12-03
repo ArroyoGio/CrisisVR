@@ -23,9 +23,14 @@ namespace CrisisVR
         // La videollamada del Acto 3 sobre la laptop (Act3MeetingInvite) enciende el recuadro de quien habla.
         public event Action<string> SpeakerChanged;
 
+        // Se dispara al empezar cada línea de Yarn, con su ID («line:xxxxxxx») y quien la dice. Act1GradePaper lo usa para entregar el papel
+        // de la nota justo cuando Miguel dice la calificación y para dejar agarrarlo cuando indica que puede volver a su lugar.
+        public event Action<string, string> LineStarted;
+
         public override YarnTask RunLineAsync(LocalizedLine line, LineCancellationToken token)
         {
             SetSpeaker(line.CharacterName);
+            LineStarted?.Invoke(line.TextID, line.CharacterName);
             return YarnTask.CompletedTask;
         }
 
