@@ -261,3 +261,13 @@
 - Se probó reducir `CharacterController.skinWidth` de 0.08 m a 0.01 m, pero tras el reporte de que no se podía desplazar con los sticks se restauró a 0.08 m. Ese ajuste no permanece en la escena.
 - Durante el Play Mode compartido, el rig avanzó con `DynamicMoveProvider` habilitado, pero su Y osciló entre 0.02 y 0.07 m con `CharacterController.isGrounded=true`. Se desactivó solo en Acto 1 `PlayerGroundLock.lockToStartFloor`, que devolvía el rig al nivel inicial; se conservaron `stepOffset=0.05 m`, el seguimiento de cabeza y el movimiento por sticks.
 - La usuaria confirmó que ahora camina bien y sin rebote en Play Mode. No se ejecutaron pruebas automatizadas ni se verificó en Meta Quest 3; estado formal **SIN VERIFICAR** según §4. Uso de IA: Codex (GPT-6) diagnosticó y ajustó la salvaguarda vertical en la escena.
+
+## 2026-12-03 — T-30, identidad sonora de inicio
+
+- Agente: Codex (GPT-6).
+- Se creó `Assets/_Project/Audio/UI/CrisisVR_Startup.wav`: efecto original de 2,8 s, mono a 22,05 kHz, con tres notas electrónicas ascendentes, un pulso bajo y una resonancia final suave. El clip es PCM local y no requiere servicios ni paquetes externos.
+- `Assets/Scenes/MainMenu.unity` ahora tiene un emisor 2D dedicado. `StartupSoundPlayer` lo reproduce una sola vez por ejecución y lo conserva al cambiar de escena hasta que termina el clip. `StartupSoundSetup` permite volver a configurar la escena sin duplicar el emisor. No se alteraron otros sonidos ni mecánicas.
+- Importación: mono forzado, PCM, carga precargada y sobremuestreo de importación a 22,05 kHz, también configurado para Android.
+- **Play Mode:** Unity 6000.3.9f1 ejecutó `StartupSoundPlayTests.MainMenu_ReproduceElSonidoDeInicioUnaSolaVez`, **1/1 aprobado** (2,06 s). La prueba comprobó `AudioSource.isPlaying`, modo 2D, sin loop y que recargar MainMenu no inicie una segunda reproducción. Consola: `[StartupSoundPlayer] Reproduciendo CrisisVR_Startup una vez al iniciar.` Evidencia: `Docs/evidence/T-30_tests.xml`.
+- Estado: **PROBADO EN EDITOR**. No probado en Meta Quest 3; queda pendiente escuchar el volumen y timbre finales en el visor.
+- Uso de IA: Codex (GPT-6) implementó el emisor, la configuración y la prueba, y sintetizó localmente el WAV original.
