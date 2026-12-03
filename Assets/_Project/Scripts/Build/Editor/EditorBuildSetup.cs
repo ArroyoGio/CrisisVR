@@ -11,6 +11,7 @@ namespace CrisisVR
         // Orden de arranque de la guia: menu (portada + bienvenida, en una sola escena), tutorial y aula de los tres actos.
         static readonly string[] EscenasPropias =
         {
+            "Assets/Scenes/Startup.unity",
             "Assets/Scenes/MainMenu.unity",
             "Assets/Scenes/Tutorial.unity",
             "Assets/Scenes/Acto1.unity",
@@ -32,8 +33,10 @@ namespace CrisisVR
         [MenuItem("CrisisVR/Build/Añadir escenas al build")]
         static void MenuManual()
         {
-            Aplicar(true);
+            AsegurarEscenas();
         }
+
+        public static void AsegurarEscenas() => Aplicar(true);
 
         static void Aplicar(bool forzarLog)
         {

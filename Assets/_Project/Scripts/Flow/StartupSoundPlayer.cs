@@ -6,11 +6,15 @@ namespace CrisisVR
     [DisallowMultipleComponent]
     public sealed class StartupSoundPlayer : MonoBehaviour
     {
+        public const float CleanupGraceSeconds = 0.1f;
+
         [SerializeField] AudioClip startupClip;
         [SerializeField, Range(0f, 1f)] float volume = 0.42f;
 
         static bool hasPlayedThisRun;
         AudioSource source;
+
+        public float ClipDuration => startupClip != null ? startupClip.length : 0f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetForNewRun()
@@ -47,7 +51,7 @@ namespace CrisisVR
             source.Play();
 
             Debug.Log("[StartupSoundPlayer] Reproduciendo CrisisVR_Startup una vez al iniciar.");
-            Destroy(gameObject, startupClip.length + 0.1f);
+            Destroy(gameObject, startupClip.length + CleanupGraceSeconds);
         }
     }
 }

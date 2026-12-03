@@ -1,5 +1,14 @@
 # Decisiones del prototipo
 
+## 2026-12-03 — Presentación inicial de CrisisVR (T-31)
+
+- La app inicia en una escena `Startup` dedicada, antes de `MainMenu`. La duración toma la longitud del WAV original más el margen de limpieza del emisor, así la salida no corta ni reinicia el audio.
+- El logo entregado se presenta en un canvas world-space fijado a la cámara XR. Se conserva el XR Origin para seguimiento de cabeza y se desactivan en esa escena los sistemas de interacción y locomoción que no se usan durante la presentación.
+- La entrada al logo y la salida a `MainMenu` se hacen con un telón negro world-space fijado a la cámara. El controlador de `Startup` lo conserva brevemente al cargar `MainMenu` y lo desvanece para revelar la escena; no se agrega ni cambia ningún componente en la escena de MainMenu para hacer la transición.
+- Se traslada el `StartupSoundPlayer` que ya existía en MainMenu y se conserva `DontDestroyOnLoad` y su guarda de una sola ejecución. Esto evita crear un segundo sistema o reproducir el sonido al cambiar escenas.
+- Motivo: mostrar la identidad visual y sonora una sola vez al iniciar el simulador, manteniendo el mismo clip y flujo ya implementados.
+- Verificación: Play Mode 1/1 y Edit Mode 2/2 aprobados. No había visor conectado para validar en Quest 3; ver `Docs/PROGRESS.md` y `Docs/evidence/T-31_presentacion_inicio.md`.
+
 ## 2026-11-03 — Bisagra física de la laptop de Acto 1
 
 - El estado serializado de inicio queda cerrado a 0°. El prefab fuente solo aporta la malla; la instancia de escena se desempaca. No hay componentes Animator/Animation en la jerarquía de la tapa, y el transformador cambia el ángulo únicamente mientras el interactable está seleccionado.

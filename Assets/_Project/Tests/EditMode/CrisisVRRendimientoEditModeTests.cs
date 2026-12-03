@@ -64,17 +64,18 @@ public class CrisisVRRendimientoEditModeTests
     {
         var escenas = EditorBuildSettings.scenes;
         Assert.Greater(escenas.Length, 0, "Build Settings no tiene escenas.");
-        Assert.AreEqual("Assets/Scenes/MainMenu.unity", escenas[0].path, "La primera escena del build debe ser MainMenu.");
-        int iTutorial = -1, iAct1 = -1;
+        Assert.AreEqual("Assets/Scenes/Startup.unity", escenas[0].path, "La primera escena del build debe ser la presentación.");
+        Assert.AreEqual("Assets/Scenes/MainMenu.unity", escenas[1].path, "MainMenu debe seguir a la presentación.");
+        int iTutorial = -1, iActo1 = -1;
         for (int i = 0; i < escenas.Length; i++)
         {
             Assert.IsTrue(escenas[i].enabled, "Escena deshabilitada en el build: " + escenas[i].path);
             Assert.IsTrue(File.Exists(Path.Combine(Root, escenas[i].path)), "La escena del build no existe: " + escenas[i].path);
             if (escenas[i].path == "Assets/Scenes/Tutorial.unity") iTutorial = i;
-            if (escenas[i].path == "Assets/Scenes/Act1.unity") iAct1 = i;
+            if (escenas[i].path == "Assets/Scenes/Acto1.unity") iActo1 = i;
         }
         Assert.GreaterOrEqual(iTutorial, 0, "Tutorial no está en el build.");
-        Assert.GreaterOrEqual(iAct1, 0, "Act1 no está en el build.");
-        Assert.Less(iTutorial, iAct1, "Tutorial debe ir antes que Act1.");
+        Assert.GreaterOrEqual(iActo1, 0, "Acto1 no está en el build.");
+        Assert.Less(iTutorial, iActo1, "Tutorial debe ir antes que Acto1.");
     }
 }

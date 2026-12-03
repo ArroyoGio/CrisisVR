@@ -1,5 +1,18 @@
 # Estado del prototipo
 
+## 2026-12-03 — T-31, presentación de inicio CrisisVR
+
+- Agente: Codex (GPT-6).
+- Se creó `Assets/Scenes/Startup.unity` como primera escena del build. Muestra centrado el logo adjunto de CrisisVR en un canvas world-space frente a la cámara XR, reutiliza el `StartupSoundPlayer` y pasa automáticamente a `MainMenu` al terminar el WAV (~2,9 s contando la gracia de limpieza). La presentación y el emisor tienen guardas por ejecución; el emisor se conserva al cambiar de escena y no se duplica al volver a cargar Startup.
+- Se añadió un fundido desde negro para revelar el logo y otro a negro antes de cambiar a `MainMenu`; el mismo telón sigue la nueva cámara y se retira para revelar el menú. La prueba Play Mode actualizada pasó **1/1** e inspecciona el progreso del fundido en ambas escenas. El emisor se mantiene como raíz independiente para que el fundido no corte el WAV.
+- Se desactivan en el rig de presentación los proveedores de locomoción, interactores, EventSystem y XR Interaction Manager; se conserva el XR Origin para seguimiento de cabeza. El logo se importa como sprite RGBA, sin mipmaps y con tope de 2048 px para Quest.
+- Unity 6000.3.9f1 compiló los scripts sin errores C#. Play Mode: `StartupPresentationPlayTests.Startup_MuestraLogo_SincronizaAudio_YAbreMainMenuUnaVez`, **1/1 aprobado**. Edit Mode: `CrisisVREditModeTests.E01_EscenasExistenEnProyecto` y `CrisisVRRendimientoEditModeTests.R04_OrdenDeEscenasDelBuild`, **2/2 aprobados**. Evidencia: `Docs/evidence/T-31_presentacion_inicio.md`.
+- Revisión manual solicitada con el prefab `XR Interaction Simulator` de XRI: el Game View mostró el logo centrado con los dos mandos; la consola confirmó el inicio del audio y observé después `MainMenu` con controles simulados. La captura es `Docs/evidence/T-31_xr_device_simulator_startup.png`. La captura requirió pausar brevemente Play Mode, por lo que el audio quedó pausado en ese fotograma; el cursor ya había avanzado ~1,43 s. Al reanudar, el flujo llegó a MainMenu. En una ejecución sin pausa también vi MainMenu al final.
+- Se revirtieron a sus valores del prefab cuatro cambios de disposición de `InputSelectionClosedWindow` en `MainMenu`; la diferencia de esa escena queda limitada al traslado del emisor de inicio. No se alteró la configuración de los mandos de experiencia.
+- No había dispositivo Android conectado (`adb devices -l` devolvió lista vacía), por lo que el funcionamiento en Meta Quest 3 sigue pendiente. Debido a las reglas de QA del proyecto, el estado formal queda **COMPILA** hasta revisión de QA independiente y prueba en visor, aunque las pruebas automatizadas de Editor anteriores aprobaron.
+- Archivos: `Assets/Scenes/Startup.unity`, `Assets/Scenes/MainMenu.unity`, `Assets/_Project/Art/UI/CrisisVR_StartupLogo.png`, `Assets/_Project/Scripts/Flow/StartupPresentationController.cs`, `Assets/_Project/Scripts/Flow/StartupSoundPlayer.cs`, `Assets/_Project/Editor/StartupPresentationSetup.cs`, `Assets/_Project/Scripts/Build/Editor/EditorBuildSetup.cs` y pruebas Play/Edit Mode.
+- Uso de IA: Codex (GPT-6) integró la escena, reutilizó el audio existente y configuró el logo adjunto desde Unity Editor. No se hizo commit ni push.
+
 ## 2026-10-25 — T-06, base del Acto 1
 
 - Agente: Codex.
