@@ -19,6 +19,7 @@ namespace CrisisVR
         static bool hasPresentedThisRun;
         bool skipPresentation;
         Camera followCamera;
+        Canvas logoCanvas;
         Coroutine fadeRoutine;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -44,6 +45,10 @@ namespace CrisisVR
                 transitionGroup = GetComponentInChildren<CanvasGroup>(true);
             if (transitionCanvas == null && transitionGroup != null)
                 transitionCanvas = transitionGroup.GetComponent<Canvas>();
+
+            var logoObject = GameObject.Find("Startup Logo Canvas");
+            if (logoObject != null)
+                logoCanvas = logoObject.GetComponent<Canvas>();
 
             if (transitionGroup != null)
             {
@@ -72,6 +77,16 @@ namespace CrisisVR
                 followCamera.transform.rotation);
             canvasTransform.localScale = Vector3.one * 0.001f;
             transitionCanvas.worldCamera = followCamera;
+
+            if (logoCanvas != null)
+            {
+                Transform logoTransform = logoCanvas.transform;
+                logoTransform.SetPositionAndRotation(
+                    followCamera.transform.position + followCamera.transform.forward * 2f,
+                    followCamera.transform.rotation);
+                logoTransform.localScale = Vector3.one * 0.001f;
+                logoCanvas.worldCamera = followCamera;
+            }
         }
 
         void Start()
