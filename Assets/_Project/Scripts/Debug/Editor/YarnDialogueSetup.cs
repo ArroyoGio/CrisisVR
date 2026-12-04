@@ -56,10 +56,10 @@ namespace CrisisVR.Editor
             runner.SetProject(project);
 
             system.transform.SetParent(camera.transform, false);
-            // Keep the dialogue plane in front of nearby scene geometry while preserving
-            // its apparent size and vertical position in the headset.
-            system.transform.localPosition = new Vector3(0, 0.05f, 0.6f);
-            system.transform.localRotation = Quaternion.identity;
+            // Ubica el panel en el tercio inferior del campo visual con una ligera inclinación
+            // hacia el usuario para una lectura cómoda y natural en Meta Quest 3.
+            system.transform.localPosition = new Vector3(0f, -0.08f, 0.62f);
+            system.transform.localRotation = Quaternion.Euler(6f, 0f, 0f);
             system.transform.localScale = Vector3.one;
 
             ConfigureCanvas(system, camera);
@@ -127,18 +127,52 @@ namespace CrisisVR.Editor
                 // durante la entrada puede cancelar la línea antes de que el CanvasGroup llegue a 1.
                 presenter.useFadeEffect = false;
                 presenter.lettersPerSecond = 42;
+
+                var safeTypewriter = presenter.GetComponent<SafeLetterTypewriter>();
+                if (safeTypewriter == null)
+                    safeTypewriter = presenter.gameObject.AddComponent<SafeLetterTypewriter>();
+                safeTypewriter.CharactersPerSecond = 42f;
+
+                var serializedPresenter = new SerializedObject(presenter);
+                serializedPresenter.FindProperty("typewriterStyle").enumValueIndex = 3; // Custom
+                var customProp = serializedPresenter.FindProperty("customTypewriter");
+                if (customProp != null)
+                {
+                    var targetProp = customProp.FindPropertyRelative("targetObject");
+                    if (targetProp != null) targetProp.objectReferenceValue = safeTypewriter;
+                }
+                serializedPresenter.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(presenter);
+
+                var layout = presenter.GetComponent<VerticalLayoutGroup>();
+                if (layout != null)
+                {
+                    layout.spacing = 14f;
+                    layout.padding = new RectOffset(48, 48, 28, 36);
+                    layout.childControlWidth = true;
+                    layout.childControlHeight = true;
+                    layout.childForceExpandWidth = true;
+                    layout.childForceExpandHeight = false;
+                    EditorUtility.SetDirty(layout);
+                }
+
                 if (presenter.lineText != null)
                 {
-                    presenter.lineText.fontSize = 48;
+                    presenter.lineText.fontSize = 44;
                     presenter.lineText.alignment = TextAlignmentOptions.TopLeft;
-                    presenter.lineText.enableAutoSizing = true;
-                    presenter.lineText.fontSizeMin = 36;
-                    presenter.lineText.fontSizeMax = 48;
+                    presenter.lineText.enableAutoSizing = false;
+                    presenter.lineText.textWrappingMode = TextWrappingModes.Normal;
+                    presenter.lineText.overflowMode = TextOverflowModes.Overflow;
+                    presenter.lineText.lineSpacing = 4f;
+                    EditorUtility.SetDirty(presenter.lineText);
                 }
                 if (presenter.characterNameText != null)
                 {
                     presenter.characterNameText.fontSize = 34;
                     presenter.characterNameText.fontStyle = FontStyles.Bold;
+                    presenter.characterNameText.enableAutoSizing = false;
+                    presenter.characterNameText.overflowMode = TextOverflowModes.Overflow;
+                    EditorUtility.SetDirty(presenter.characterNameText);
                 }
             }
         }
@@ -155,11 +189,26 @@ namespace CrisisVR.Editor
             button.onClick = new Button.ButtonClickedEvent();
             button.interactable = false;
             var buttonRect = (RectTransform)button.transform;
-            buttonRect.sizeDelta = new Vector2(320, 92);
+            buttonRect.sizeDelta = new Vector2(320, 76);
+
+            var containerRect = handler.GetComponent<RectTransform>();
+            if (containerRect != null)
+            {
+                containerRect.anchorMin = new Vector2(0.5f, 0f);
+                containerRect.anchorMax = new Vector2(0.5f, 0f);
+                containerRect.pivot = new Vector2(0.5f, 0.5f);
+                containerRect.anchoredPosition = new Vector2(0f, -54f);
+                EditorUtility.SetDirty(containerRect);
+            }
 
             var background = button.targetGraphic as Image;
             if (background != null)
+            {
+                background.sprite = null;
+                background.type = Image.Type.Simple;
                 background.color = new Color(0.08f, 0.31f, 0.34f, 0.96f);
+                EditorUtility.SetDirty(background);
+            }
 
             var labelObject = button.transform.Find("Continue Label");
             if (labelObject == null)

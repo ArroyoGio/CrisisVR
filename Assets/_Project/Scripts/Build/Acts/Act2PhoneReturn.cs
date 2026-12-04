@@ -20,8 +20,15 @@ namespace CrisisVR
         void Awake()
         {
             grab = GetComponent<XRGrabInteractable>();
+            grab.useDynamicAttach = true;
             restPosition = transform.localPosition;
             restRotation = transform.localRotation;
+        }
+
+        public void SetRestPose(Vector3 localPos, Quaternion localRot)
+        {
+            restPosition = localPos;
+            restRotation = localRot;
         }
 
         void OnEnable()

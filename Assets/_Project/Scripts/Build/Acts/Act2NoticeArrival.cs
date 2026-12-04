@@ -54,7 +54,7 @@ namespace CrisisVR
             if (routine != null) StopCoroutine(routine);
             routine = null;
             transform.localScale = baseScale;
-            if (phone != null) phone.Settle();
+            if (phone != null) phone.StopBuzzOnly();
         }
 
         IEnumerator Arrive()

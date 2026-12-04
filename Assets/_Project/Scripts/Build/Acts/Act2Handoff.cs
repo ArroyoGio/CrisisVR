@@ -265,8 +265,10 @@ namespace CrisisVR
             if (phone == null || participantDesk == null) return;
             ComputeDeskTargets(out Vector3 f, out Vector3 t, out Quaternion rot);
             Vector3 fwd = rot * Vector3.forward;
-            Vector3 pos = (f + t) * .5f - fwd * .09f + Vector3.up * .005f;
-            phone.PlaceAt(pos, rot * Quaternion.Euler(0f, 8f, 0f));
+            Vector3 right = rot * Vector3.right;
+            // A la derecha del pupitre, libre de la laptop y cómodo para agarrar con la mano derecha.
+            Vector3 pos = (f + t) * .5f + right * .28f - fwd * .08f + Vector3.up * .005f;
+            phone.PlaceAt(pos, rot * Quaternion.Euler(0f, -16f, 0f));
         }
 
         async YarnTask WaitParticipantSeated()
