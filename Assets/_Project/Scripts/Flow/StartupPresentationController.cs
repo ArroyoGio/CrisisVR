@@ -112,8 +112,9 @@ namespace CrisisVR
             foreach (var provider in FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.SnapTurnProvider>(FindObjectsInactive.Include, FindObjectsSortMode.None)) provider.enabled = false;
             foreach (var provider in FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.ContinuousTurnProvider>(FindObjectsInactive.Include, FindObjectsSortMode.None)) provider.enabled = false;
             foreach (var interactor in FindObjectsByType<NearFarInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None)) interactor.enabled = false;
-            foreach (var eventSystem in FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None)) eventSystem.enabled = false;
-            foreach (var interactionManager in FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.XRInteractionManager>(FindObjectsInactive.Include, FindObjectsSortMode.None)) interactionManager.enabled = false;
+            // IMPORTANTE: no desactivar EventSystem ni XRInteractionManager. Los que no están asignados
+            // se crean en DontDestroyOnLoad y los reutilizan los interactores de la escena siguiente
+            // (MainMenu); si quedan desactivados, los rayos de los mandos no se actualizan.
 
             float duration = startupSound.ClipDuration + StartupSoundPlayer.CleanupGraceSeconds;
             StartCoroutine(LoadMainMenuAfter(duration));

@@ -40,8 +40,9 @@ void Awake()
             }
             ShowPanel(false);
 
-            var origin = FindFirstObjectByType<Unity.XR.CoreUtils.XROrigin>(FindObjectsInactive.Include);
+            var origin = FindOriginInThisScene();
             StartCoroutine(XRTrackingConfiguration.ConfigureWhenReady(origin));
+            StartCoroutine(RefreshXRAfterSceneSettles());
 
             // En el menú, el gatillo del mando derecho activa el botón de inicio.
             var interactors = FindObjectsByType<NearFarInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -54,7 +55,27 @@ void Awake()
             foreach (var provider in FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.ContinuousTurnProvider>(FindObjectsInactive.Include, FindObjectsSortMode.None)) provider.enabled = false;
         }
 
-        // INICIAR: pasa de la portada a la bienvenida (solo cambia de panel, no de escena).
+        // Al venir de Startup, el XR Origin de esa escena sigue vivo durante Awake.
+        // Hay que usar siempre el de ESTA escena, o el puente de poses se queda en un rig que se destruye.
+        Unity.XR.CoreUtils.XROrigin FindOriginInThisScene()
+        {
+            foreach (var o in FindObjectsByType<Unity.XR.CoreUtils.XROrigin>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (o.gameObject.scene == gameObject.scene) return o;
+            return null;
+        }
+
+        // Cuando la escena anterior termina de descargarse, su InputActionManager desactiva las acciones
+        // compartidas. Se vuelven a activar y se reconfigura el rig correcto.
+        System.Collections.IEnumerator RefreshXRAfterSceneSettles()
+        {
+            yield return null;
+            yield return null;
+            XRTrackingConfiguration.Configure(FindOriginInThisScene());
+            foreach (var manager in FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.Inputs.InputActionManager>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (manager.gameObject.scene == gameObject.scene) manager.EnableInput();
+        }
+
+                // INICIAR: pasa de la portada a la bienvenida (solo cambia de panel, no de escena).
         public void StartSession()
         {
             // Tolerante a referencias sin asignar: el flujo nunca debe bloquearse.
