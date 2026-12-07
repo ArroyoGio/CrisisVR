@@ -148,6 +148,7 @@ void OnDisable()
         void SnapToSeat()
         {
             if (PlaceAtSeat()) LockLocomotion();
+            IgnoreSeatFurniture();
         }
 
         // Sentado durante todo el Acto 1: la locomocion se bloquea al sentarse y se libera cuando el acto termina.
@@ -182,6 +183,7 @@ void OnDisable()
         {
             if (!seatedLock) return;
             freeRoam = true;
+            IgnoreSeatFurniture();   // que la silla no atrape al participante al levantarse
             UnlockLocomotion();
         }
 
@@ -227,6 +229,37 @@ void OnDisable()
                 : 0f;
             controller.stepOffset = Mathf.Clamp(controller.stepOffset, 0f, Mathf.Max(0f, maxStepOffset - .001f));
             controller.enabled = true;
+        }
+
+        // La silla del participante tiene un collider solido (convexo) que contiene su capsula: al soltarlo del asiento el
+        // CharacterController queda encajado y, segun hacia donde intente salir y donde este su cabeza dentro de la silla, avanza
+        // solo ~0.2 m o nada (a veces se puede levantar y caminar, a veces no). Se ignora la colision entre el jugador y el
+        // mobiliario que solapa su asiento (solo esa silla; el escritorio y el resto del aula siguen colisionando normalmente).
+        readonly System.Collections.Generic.List<Collider> seatFurnitureIgnored = new System.Collections.Generic.List<Collider>();
+
+        void IgnoreSeatFurniture()
+        {
+            if (origin == null || seatSpawn == null) return;
+            var cc = origin.GetComponent<CharacterController>();
+            if (cc == null) return;
+
+            float r = cc.radius + .03f;
+            Vector3 p0 = seatSpawn.position + Vector3.up * (r + .1f);
+            Vector3 p1 = seatSpawn.position + Vector3.up * Mathf.Max(r + .2f, cc.height - r);
+            foreach (var hit in Physics.OverlapCapsule(p0, p1, r, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit == null || hit.isTrigger || hit.transform.IsChildOf(origin.transform)) continue;
+                if (seatFurnitureIgnored.Contains(hit)) continue;
+                seatFurnitureIgnored.Add(hit);
+                Debug.Log("Act1ArrivalGate: se ignora la colision del jugador con '" + hit.name + "' (solapa su asiento).", hit);
+            }
+
+            // Se reaplica siempre: es idempotente y cubre que el CharacterController se haya reactivado desde la ultima vez.
+            for (int i = seatFurnitureIgnored.Count - 1; i >= 0; i--)
+            {
+                if (seatFurnitureIgnored[i] == null) { seatFurnitureIgnored.RemoveAt(i); continue; }
+                Physics.IgnoreCollision(cc, seatFurnitureIgnored[i], true);
+            }
         }
 
         void LockLocomotion()

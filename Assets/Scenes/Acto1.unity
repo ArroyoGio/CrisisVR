@@ -1768,7 +1768,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.Audio.SpatialAmbientEmitter
   clips:
   - {fileID: 8300000, guid: aa0fc48fcebcd614e87432d06f182a5a, type: 3}
-  - {fileID: 8300000, guid: cf0f8fec20e0ce647a7c6b0220fc3250, type: 3}
+  - {fileID: 0}
   isLoop: 0
   minDistance: 1
   maxDistance: 8.5
@@ -13431,7 +13431,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.Audio.SpatialAmbientEmitter
   clips:
-  - {fileID: 8300000, guid: 3117e02cbd9ea9049b57472efa70a095, type: 3}
+  - {fileID: 0}
   isLoop: 1
   minDistance: 1.5
   maxDistance: 9
@@ -17148,7 +17148,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.Audio.SpatialAmbientEmitter
   clips:
-  - {fileID: 8300000, guid: 3117e02cbd9ea9049b57472efa70a095, type: 3}
+  - {fileID: 0}
   isLoop: 1
   minDistance: 1.5
   maxDistance: 9
@@ -63708,7 +63708,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86ad08f23897d58448e10299165db654, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.Act1ClassroomAmbience
-  roomLoop: {fileID: 8300000, guid: 3117e02cbd9ea9049b57472efa70a095, type: 3}
+  roomLoop: {fileID: 0}
   roomVolume: 0.14
   roomHalfSize: {x: 6.6, y: 5.3}
   fadeDistance: 18
@@ -63732,7 +63732,7 @@ MonoBehaviour:
     timer: 0
   - label: Silla
     at: {fileID: 1504324971}
-    clip: {fileID: 8300000, guid: cf0f8fec20e0ce647a7c6b0220fc3250, type: 3}
+    clip: {fileID: 0}
     minInterval: 14
     maxInterval: 30
     volume: 0.3
@@ -63740,7 +63740,7 @@ MonoBehaviour:
     timer: 0
   - label: Papel
     at: {fileID: 44794045}
-    clip: {fileID: 8300000, guid: 5b1095df205c5ca468c24a85ed554dcd, type: 3}
+    clip: {fileID: 0}
     minInterval: 12
     maxInterval: 28
     volume: 0.22
@@ -65624,7 +65624,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.Audio.SpatialAmbientEmitter
   clips:
-  - {fileID: 8300000, guid: 88ba008da0a13ec40a72f23fbd7d82f4, type: 3}
+  - {fileID: 0}
   isLoop: 1
   minDistance: 1.8
   maxDistance: 13
@@ -74863,7 +74863,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.Audio.SpatialAmbientEmitter
   clips:
-  - {fileID: 8300000, guid: 88ba008da0a13ec40a72f23fbd7d82f4, type: 3}
+  - {fileID: 0}
   isLoop: 1
   minDistance: 1.8
   maxDistance: 13
@@ -89666,7 +89666,7 @@ MonoBehaviour:
     para hoy cambia de modalidad presencial a virtual. Se han reorganizado los grupos
     de trabajo."
   noticeClip: {fileID: 8300000, guid: b8d7b3cce2fb21b4487843a9051fb1f3, type: 3}
-  folderClip: {fileID: 8300000, guid: 5b1095df205c5ca468c24a85ed554dcd, type: 3}
+  folderClip: {fileID: 0}
   tabletClip: {fileID: 8300000, guid: bd6719df98991bb448fdf3030fb92009, type: 3}
   noticeVolume: 0.8
   walkSpeed: 1.15
@@ -91011,7 +91011,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.Audio.SpatialAmbientEmitter
   clips:
-  - {fileID: 8300000, guid: 5b1095df205c5ca468c24a85ed554dcd, type: 3}
+  - {fileID: 0}
   - {fileID: 8300000, guid: b3ee7f471d653ee45ae8ff2f2fc6bd0a, type: 3}
   isLoop: 0
   minDistance: 0.8
@@ -102780,7 +102780,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.Audio.SpatialAmbientEmitter
   clips:
-  - {fileID: 8300000, guid: cf0f8fec20e0ce647a7c6b0220fc3250, type: 3}
+  - {fileID: 0}
   - {fileID: 8300000, guid: aa0fc48fcebcd614e87432d06f182a5a, type: 3}
   isLoop: 0
   minDistance: 1
@@ -109145,7 +109145,7 @@ MonoBehaviour:
   gate: {fileID: 1140826065}
   workPoint: {fileID: 337194075}
   sheet: {fileID: 1916750133}
-  pageClip: {fileID: 8300000, guid: 5b1095df205c5ca468c24a85ed554dcd, type: 3}
+  pageClip: {fileID: 0}
   sfxVolume: 0.35
   noticeDelay: 1.6
   lookUpDuration: 0.7
@@ -109162,7 +109162,7 @@ MonoBehaviour:
   laptop: {fileID: 1618586354}
   seatDrop: 0.4
   standDuration: 1.1
-  chairClip: {fileID: 8300000, guid: cf0f8fec20e0ce647a7c6b0220fc3250, type: 3}
+  chairClip: {fileID: 0}
   typeClips:
   - {fileID: 8300000, guid: b0f3f4d05dd27d84ca5b6315ab4fcf7f, type: 3}
   - {fileID: 8300000, guid: efcd46ced1ca3e64faf63c8e759d6696, type: 3}
