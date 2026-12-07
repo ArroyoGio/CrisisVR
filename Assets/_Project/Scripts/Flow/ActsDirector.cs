@@ -17,6 +17,8 @@ namespace CrisisVR
         [SerializeField] PauseMenu pauseMenu;
         // Respuesta de la tesista (27/10/2026): se mantiene el desplazamiento con joystick y el giro por pasos (T-23).
         // Ningún acto obliga a moverse; esta opción solo existe por si la prueba de confort aconseja desactivarlo.
+        // Acto1.unity: el bloqueo del joystick desde el Acto 2 (sentado hasta el cierre) lo aplica Act1ArrivalGate.lockMovementFromAct2;
+        // esta opción global sigue sin tocarse para no afectar al Acto 1 ni a la escena antigua.
         [Tooltip("Desactiva desplazamiento y giro en los actos (estudiante sentado).")]
         [SerializeField] bool seated = false;
         // Acto1.unity: la tapa de la laptop del Acto 1 se agarra con el grip (Select de XRI). Con esta opción el gatillo pasa a seleccionar
@@ -76,6 +78,10 @@ namespace CrisisVR
         {
             // En el cierre ya no hay nada que pausar: la sesión quedó completa y el reporte escrito.
             if (pauseMenu != null) pauseMenu.AllowPause = false;
+            // Acto1.unity: el participante termina el Acto 3 sentado en su carpeta y sin poder levantarse ni caminar;
+            // se hace antes de retirar la tarjeta de salida para que el panel de cierre se coloque ya frente a él, sentado.
+            var seat = FindAnyObjectByType<Act1ArrivalGate>();
+            if (seat != null) seat.HoldSeatForClosing();
             // La tarjeta de salida del Acto 3 queda en negro: se retira para mostrar el cierre.
             var card = FindAnyObjectByType<Act1TransitionCard>();
             if (card != null) card.Clear();

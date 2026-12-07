@@ -20,6 +20,19 @@ namespace CrisisVR
         [SerializeField] Transform zoneRing;
         [Tooltip("Solo Acto1.unity: si se asigna, al terminar el Acto 1 el participante sigue sentado y con el movimiento bloqueado; se libera al terminar este acto.")]
         [SerializeField] Act2Flow holdSeatUntilAct2;
+        [Header("Acto 3 (solo Acto1.unity)")]
+        [Tooltip("Si se asigna: el Acto 3 empieza con el participante sentado en su carpeta. Con lockMovementFromAct2 (por defecto) el joystick sigue desactivado y no se levanta; sin esa opción puede moverse y, si se aleja, se le muestra «TU CARPETA» y se le vuelve a sentar al regresar. Al terminar el Acto 3 queda sentado y bloqueado hasta el cierre.")]
+        [SerializeField] Act3Flow act3;
+        [Tooltip("Distancia (m) a la carpeta a partir de la cual se considera que el participante se levantó y se alejó.")]
+        [SerializeField, Min(.3f)] float act3LeaveDistance = .6f;
+        [Tooltip("Distancia (m) a la carpeta a la que, al regresar, se le vuelve a sentar en su posición de observación.")]
+        [SerializeField, Min(.2f)] float act3ReturnRadius = .45f;
+        [Tooltip("Solo Acto1.unity: desde el Acto 2 el desplazamiento con el joystick queda desactivado y el participante permanece sentado en su carpeta durante el Acto 2, el Acto 3 y el cierre. El Acto 1 no cambia (solo se libera cuando Miguel lo llama). Si se desactiva, vuelve el comportamiento anterior del Acto 3 (joystick libre con «TU CARPETA»).")]
+        [SerializeField] bool lockMovementFromAct2 = true;
+
+        // Locomoción bloqueada desde el Acto 2 hasta el cierre (requiere Acto 2 y Acto 3 asignados, como en Acto1.unity).
+        bool KeepSeatedThroughAct3 => lockMovementFromAct2 && holdSeatUntilAct2 != null && act3 != null;
+
 
         bool arrived;
         float bobBaseY;
@@ -41,14 +54,16 @@ namespace CrisisVR
             if (guideBob != null) bobBaseY = guideBob.localPosition.y;
         }
 
-        void OnEnable()
+void OnEnable()
         {
             if (flow != null) flow.ActCompleted += OnActOneCompleted;
+            if (holdSeatUntilAct2 != null && act3 != null) holdSeatUntilAct2.ActCompleted += OnActTwoCompleted;
         }
 
-        void OnDisable()
+void OnDisable()
         {
             if (flow != null) flow.ActCompleted -= OnActOneCompleted;
+            if (holdSeatUntilAct2 != null) holdSeatUntilAct2.ActCompleted -= OnActTwoCompleted;
         }
 
         // Con el asiento retenido tras el Acto 1, si estaba acercado a la laptop vuelve despacio a su asiento (sin saltos).
@@ -72,6 +87,8 @@ namespace CrisisVR
         void Update()
         {
             Transform head = origin != null && origin.Camera != null ? origin.Camera.transform : null;
+            if (act3Mode) UpdateAct3Seat(head);
+
             if (arrived)
             {
                 // Con la guía de vuelta visible sigue animándose y girando hacia el participante.
@@ -130,18 +147,7 @@ namespace CrisisVR
 
         void SnapToSeat()
         {
-            if (origin == null || origin.Camera == null || seatSpawn == null) return;
-            var cc = origin.GetComponent<CharacterController>();
-            bool hadCc = cc != null && cc.enabled;
-            if (hadCc) cc.enabled = false;
-            Vector3 fwd = seatSpawn.forward;
-            fwd.y = 0f;
-            origin.MatchOriginUpCameraForward(Vector3.up, fwd.normalized);
-            Vector3 delta = seatSpawn.position - origin.Camera.transform.position;
-            delta.y = 0f;
-            origin.transform.position += delta;
-            RestoreCharacterController(cc, hadCc);
-            LockLocomotion();
+            if (PlaceAtSeat()) LockLocomotion();
         }
 
         // Sentado durante todo el Acto 1: la locomocion se bloquea al sentarse y se libera cuando el acto termina.
@@ -153,7 +159,7 @@ namespace CrisisVR
         float seatLeashRadius = .35f;
 
         // Para otros componentes del Acto 1 (p. ej. Act1LaptopZoom): participante sentado y desplazamiento actual respecto al asiento.
-        public bool IsSeated => seatedLock;
+        public bool IsSeated => seatedLock || act3Seated;
         public Vector3 SeatBase => seatSpawn != null ? seatSpawn.position : (origin != null ? origin.transform.position : Vector3.zero);
         public Vector3 SeatOffset => seatOffset;
         public event System.Action SeatReleased;
@@ -235,7 +241,8 @@ namespace CrisisVR
                 provider.enabled = false;
                 lockedProviders.Add(provider);
             }
-            if (holdSeatUntilAct2 != null) holdSeatUntilAct2.ActCompleted += UnlockLocomotion;
+            if (permanentSeat || KeepSeatedThroughAct3) { }   // cierre / desde el Acto 2: se queda sentado hasta el final, no se libera
+            else if (holdSeatUntilAct2 != null) holdSeatUntilAct2.ActCompleted += UnlockLocomotion;
             else if (flow != null) flow.ActCompleted += UnlockLocomotion;
         }
 
@@ -270,5 +277,127 @@ namespace CrisisVR
             if (excess <= 0f) return;
             MoveOrigin(-off.normalized * excess);
         }
-    }
+    
+
+// ---- Acto 3 ---------------------------------------------------------------------------------------------
+        // Al terminar el Acto 2 se libera la locomoción (UnlockLocomotion). En el Acto 3 el participante empieza sentado en su carpeta
+        // (IsSeated = true, el cuerpo queda sentado) y puede moverse con el joystick: si se aleja se levanta y se muestra «TU CARPETA»;
+        // al volver se le sienta de nuevo, mirando hacia la videollamada. Al cerrar el acto, HoldSeatForClosing lo deja sentado y bloqueado.
+        bool act3Mode, act3Seated, act3Away, permanentSeat;
+        Coroutine settleRoutine;
+
+        void OnActTwoCompleted()
+        {
+            if (act3 == null || act3Mode || permanentSeat) return;
+            if (KeepSeatedThroughAct3) { BeginLockedAct3(); return; }
+            act3Mode = true;
+            act3Seated = true;   // sin parpadeo de «de pie» mientras se libera la locomoción
+            act3Away = false;
+            freeRoam = false;
+            if (settleRoutine != null) StopCoroutine(settleRoutine);
+            settleRoutine = StartCoroutine(SettleAtSeat(.5f, true));
+        }
+
+        // Acto 2 → Acto 3 con el movimiento bloqueado: no se libera la locomoción (sigue sentado y bloqueado, igual que en el Acto 1/2);
+        // solo se asegura el asiento y se orienta hacia la videollamada. Ninguna entrada del joystick puede levantarlo ni desplazarlo.
+        void BeginLockedAct3()
+        {
+            act3Mode = true;
+            act3Away = false;
+            freeRoam = false;
+            ShowReturnGuide(false);
+            if (!seatedLock)   // por si se llega aquí sin haberse sentado (p. ej. salto de depuración)
+            {
+                PlaceAtSeat();
+                LockLocomotion();
+            }
+            if (settleRoutine != null) StopCoroutine(settleRoutine);
+            settleRoutine = StartCoroutine(SettleAtSeat(.5f, false));
+        }
+
+        void UpdateAct3Seat(Transform head)
+        {
+            if (KeepSeatedThroughAct3) return;   // bloqueado: no hay levantarse ni «TU CARPETA»
+            if (head == null || seatSpawn == null || settleRoutine != null) return;
+            Vector3 d = head.position - seatSpawn.position;
+            d.y = 0f;
+            float distance = d.magnitude;
+            if (!act3Away)
+            {
+                if (distance <= act3LeaveDistance) return;
+                act3Away = true;
+                act3Seated = false;
+                ShowReturnGuide(true);
+            }
+            else if (distance <= act3ReturnRadius)
+            {
+                act3Away = false;
+                ShowReturnGuide(false);
+                settleRoutine = StartCoroutine(SettleAtSeat(.35f, false));
+            }
+        }
+
+        // Lleva suavemente la cabeza al punto del asiento y la orienta como el asiento (hacia la laptop / videollamada).
+        IEnumerator SettleAtSeat(float seconds, bool waitFrame)
+        {
+            act3Seated = true;
+            if (waitFrame) yield return null;   // deja que termine UnlockLocomotion
+            if (origin != null && origin.Camera != null && seatSpawn != null)
+            {
+                Vector3 seatForward = Vector3.ProjectOnPlane(seatSpawn.forward, Vector3.up);
+                if (seatForward.sqrMagnitude < .0001f) seatForward = Vector3.forward;
+                Vector3 headForward = Vector3.ProjectOnPlane(origin.Camera.transform.forward, Vector3.up);
+                float totalYaw = headForward.sqrMagnitude > .0001f ? Vector3.SignedAngle(headForward, seatForward, Vector3.up) : 0f;
+                Vector3 totalMove = seatSpawn.position - origin.Camera.transform.position;
+                totalMove.y = 0f;
+                float done = 0f;
+                for (float t = 0f; t < seconds && act3Mode; t += Time.unscaledDeltaTime)
+                {
+                    float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                    float step = k - done;
+                    done = k;
+                    origin.RotateAroundCameraUsingOriginUp(totalYaw * step);
+                    MoveOrigin(totalMove * step);
+                    yield return null;
+                }
+                if (act3Mode) PlaceAtSeat();   // posición y orientación exactas
+            }
+            act3Seated = act3Mode;
+            settleRoutine = null;
+        }
+
+        /// <summary>
+        /// Fin del Acto 3 (lo llama ActsDirector antes de abrir el cierre): el participante queda sentado en su carpeta, sin poder levantarse
+        /// ni caminar, y el panel final se coloca delante de él ya sentado. Solo actúa si el Acto 3 está asignado (Acto1.unity).
+        /// </summary>
+        public void HoldSeatForClosing()
+        {
+            if (act3 == null || permanentSeat) return;
+            act3Mode = false;
+            act3Seated = false;
+            act3Away = false;
+            if (settleRoutine != null) { StopCoroutine(settleRoutine); settleRoutine = null; }
+            ShowReturnGuide(false);
+            freeRoam = false;
+            permanentSeat = true;
+            PlaceAtSeat();
+            LockLocomotion();
+        }
+
+        bool PlaceAtSeat()
+        {
+            if (origin == null || origin.Camera == null || seatSpawn == null) return false;
+            var cc = origin.GetComponent<CharacterController>();
+            bool hadCc = cc != null && cc.enabled;
+            if (hadCc) cc.enabled = false;
+            Vector3 fwd = seatSpawn.forward;
+            fwd.y = 0f;
+            origin.MatchOriginUpCameraForward(Vector3.up, fwd.normalized);
+            Vector3 delta = seatSpawn.position - origin.Camera.transform.position;
+            delta.y = 0f;
+            origin.transform.position += delta;
+            RestoreCharacterController(cc, hadCc);
+            return true;
+        }
+}
 }

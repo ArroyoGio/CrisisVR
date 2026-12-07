@@ -10303,6 +10303,7 @@ MonoBehaviour:
   endSessionButton: {fileID: 674232564}
   hideWhilePaused:
   - {fileID: 4265189524200960343}
+  panelDistance: 1.2
   firstSceneName: MainMenu
   logPauseToSession: 0
 --- !u!4 &1087149959
@@ -18387,6 +18388,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8994222034855790349}
   - component: {fileID: 2556063377376531458}
+  - component: {fileID: 8994222034855790350}
   m_Layer: 0
   m_Name: XR Interaction Manager
   m_TagString: Untagged
@@ -27669,6 +27671,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4067320675032727511}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8994222034855790350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 165262950768589971}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb092dcccb224b44ba135e4003ecfff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrisisVR.XRSceneSingletons
 --- !u!114 &9033966802348635453
 MonoBehaviour:
   m_ObjectHideFlags: 0
