@@ -1,0 +1,5 @@
+kind,label,quality,w,h,seconds,n,fps_median,fps_mean,ms_median,ms_p95,ms_p99,ms_max,cpu_ms_median,cpu_ms_p95,gpu_ms_median,batches_median,drawcalls_median,setpass_median,triangles_median,vertices_median,shadowcasters_median,mem_total_MB_median,mem_gfx_MB_median,mem_sys_MB_median,errors,shot
+preset,Low,1,1920,1080,60,7012,122.459,116.852,8.166,10.814,13.096,108.869,8.176,10.814,2.985,247,258,18,150001,109363,169,2723.977,239.936,5088.971,0,shots/preset_Low.png
+preset,Medium,2,1920,1080,60,6684,116.858,111.388,8.557,11.828,14.104,22.43,8.546,11.809,3.024,250,262,18,151043,110485,171,2729.537,239.936,5075.656,0,shots/preset_Medium.png
+preset,High,3,1920,1080,60,3646,117.461,60.763,8.513,11.919,14.798,27153.39,8.496,11.898,3.07,248,261,18,150443,109363,170,2815.452,239.952,5088.762,0,shots/preset_High.png
+preset,Ultra,5,1920,1080,60,6547,113.845,109.112,8.784,11.846,14.121,22.108,8.774,11.875,3.374,267,280,35,151060,110346,175,2767.907,245.331,5211.113,0,shots/preset_Ultra.png

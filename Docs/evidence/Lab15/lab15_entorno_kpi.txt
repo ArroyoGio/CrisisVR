@@ -1,0 +1,6 @@
+LAB15 – entorno (fase kpi)
+Fecha: 2026-12-05 21:16:52 | resultado: ok=True OK
+Unity: 6000.3.9f1 | Target: StandaloneWindows64 | MEDIDO EN EDITOR (Play Mode), no en build ni en Quest
+CPU: AMD Ryzen 7 5700G with Radeon Graphics  (16 hilos) | GPU: AMD Radeon(TM) Graphics (14282 MB) | API: Direct3D11 | RAM: 28565 MB | Windows 11  (10.0.26300)
+Escena: Assets/Scenes/Acto1.unity | Calidad original restaurada: Ultra | vSync original=1
+Recorrido de medición: barrido de 720° de yaw en el asiento del participante (Spawn_Participante), 60 s por preset, 40 cuadros de calentamiento, vSync=0, targetFrameRate=-1.

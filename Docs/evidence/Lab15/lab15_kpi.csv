@@ -1,0 +1,4 @@
+kind,label,quality,w,h,seconds,n,fps_median,fps_mean,ms_median,ms_p95,ms_p99,ms_max,cpu_ms_median,cpu_ms_p95,gpu_ms_median,batches_median,drawcalls_median,setpass_median,triangles_median,vertices_median,shadowcasters_median,mem_total_MB_median,mem_gfx_MB_median,mem_sys_MB_median,errors,shot
+kpi,ANTES,5,1920,1080,60,5716,98.862,95.254,10.115,12.816,14.489,883.833,10.096,12.783,4.842,432,461,40,221502,176042,287,2688.185,245.408,4864.582,0,shots/kpi_antes.png
+kpi,DESPUES,5,1920,1080,60,5876,100.267,97.928,9.973,12.591,14.528,18.019,9.972,12.598,4.776,423,452.5,39,218432,174571,279,2751.079,245.415,4872.402,0,shots/kpi_despues.png
+kpi,ANTES_REPETICION,5,1920,1080,60,5780,100.132,96.328,9.987,12.615,14.544,848.972,9.973,12.628,4.836,431,457,40,220360,175914,281,2713.311,245.415,4665.531,0,
